@@ -37,7 +37,7 @@
 		/datum/virtue/utility/notable, //No resident (????) or free-money-stash gnolls
 		/datum/virtue/utility/bronzelimbs, //They should feel pain in their limbs given their state
 		/datum/virtue/movement/acrobatic, //This should be given to them when they are actually after a Hunted
-		///datum/virtue/utility/woodwalker, //This should be given to them when they are actually after a Hunted //OV Edit - Tree Lurking for Scenebeasts
+		/datum/virtue/utility/woodwalker,  //This should be given to them when they are actually after a Hunted
 		/datum/virtue/combat/devotee, // Nope, give Blood Rush at T0 which is pretty powerful
 		/datum/virtue/combat/second_chance,
 		///datum/virtue/utility/prowler, //OV EDIT - TEMP ENABLED TO ENSURE CONTINUITY
@@ -100,6 +100,17 @@
 	if(H.mind)
 		H.set_blindness(0)
 		H.AddComponent(/datum/component/gnoll_combat_tracker)
+
+		var/obj/effect/proc_holder/spell/invoked/gnoll_sniff/F = new()
+		var/obj/effect/proc_holder/spell/invoked/invisibility/gnoll/I = new()
+
+		I.sniff_spell = F // Link them
+
+		var/obj/effect/proc_holder/spell/invoked/abduct/S = new /obj/effect/proc_holder/spell/invoked/abduct()
+		S.destination_turf = get_turf(H) // Set the anchor to where they spawn/don the outfit
+		H.AddSpell(S)
+		H.AddSpell(F)
+		H.AddSpell(I)
 
 		var/mode = SSgnoll_scaling.get_gnoll_scaling()
 		if(mode == GNOLL_SCALING_DYNAMIC)
