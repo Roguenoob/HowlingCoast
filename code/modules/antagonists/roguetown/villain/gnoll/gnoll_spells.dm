@@ -312,9 +312,9 @@
 
 /obj/effect/proc_holder/spell/invoked/invisibility/gnoll
 	name = "Stalk"
-	desc = "Fade from view. Taking damage makes it impossible to go invisible for a minute. Cannot be used on the ground floor of the town." // OV Edit - clarified that the spell can't be used on the ground floor of town
+	desc = "Fade from view. Taking damage makes it impossible to go invisible for a minute." // HC Edits - Removed OV Limits on Gnoll wandering.
 	var/obj/effect/proc_holder/spell/invoked/gnoll_sniff/sniff_spell
-	recharge_time = 3 MINUTES // OV Edit - longer recharge time (was 2 minutes)
+	recharge_time = 1 MINUTES // HC Edits - Reduced time on Gnolls
 	overlay_icon = 'icons/mob/actions/gnollmiracles.dmi'
 	action_icon = 'icons/mob/actions/gnollmiracles.dmi'
 	overlay_state = "stalk"
@@ -340,8 +340,7 @@
 		return FALSE
 
 	// Practically indefinite
-	var/base_dur = 2 MINUTES // OV EDIT - NOT indefinite
-
+	var/base_dur = 30 MINUTES // HC Edit - Dont know how long this was before the OV edit, but here's 30m? Idfk
 	target.visible_message(span_warning("[target] vanishes into the scent of the hunt!"), span_notice("You vanish, the hunt guides your shadows."))
 
 	animate(target, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
