@@ -35,8 +35,7 @@
 		/datum/virtue/utility/notable, //No resident (????) or free-money-stash gnolls
 		/datum/virtue/utility/bronzelimbs, //They should feel pain in their limbs given their state
 		/datum/virtue/movement/acrobatic, //This should be given to them when they are actually after a Hunted
-		///datum/virtue/utility/woodwalker, //This should be given to them when they are actually after a Hunted //OV Edit - Tree Lurking for Scenebeasts
-		)
+		/datum/virtue/utility/woodwalker, //This should be given to them when they are actually after a Hunted
 	quirk_restrictions = list(/datum/quirk/noble)
 	job_subclasses = list(
 		/datum/advclass/gnoll/berserker,
@@ -85,7 +84,7 @@
 
 		var/obj/effect/proc_holder/spell/invoked/gnoll_sniff/F = new()
 		var/obj/effect/proc_holder/spell/invoked/invisibility/gnoll/I = new()
-		H.AddComponent(/datum/component/gnoll_invisibility_restrictions) // OV ADD
+
 		I.sniff_spell = F // Link them
 
 		var/obj/effect/proc_holder/spell/invoked/abduct/S = new /obj/effect/proc_holder/spell/invoked/abduct()
