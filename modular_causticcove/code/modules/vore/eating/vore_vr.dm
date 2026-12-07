@@ -38,23 +38,23 @@
 
 /datum/vore_preferences
 	//Actual preferences
-	var/digestable = TRUE
-	var/devourable = TRUE
-	var/absorbable = TRUE
-	var/feeding = TRUE
+	var/digestable = FALSE
+	var/devourable = FALSE
+	var/absorbable = FALSE
+	var/feeding = FALSE
 	var/can_be_drop_prey = FALSE
 	var/can_be_drop_pred = FALSE
 	var/can_be_afk_prey = FALSE
 	var/can_be_afk_pred = FALSE
 	var/allow_spontaneous_tf = FALSE
 	var/digest_leave_remains = FALSE
-	var/allowmobvore = TRUE
-	var/permit_healbelly = TRUE
+	var/allowmobvore = FALSE
+	var/permit_healbelly = FALSE
 	var/noisy = FALSE
-	var/eating_privacy_global = FALSE //Makes eating attempt/success messages only reach for subtle range if true, overwritten by belly-specific var
-	var/vore_death_privacy = FALSE //Makes it so that vore deaths don't get advertised to ghosts
-	var/allow_mimicry = TRUE
-	var/allowtemp = TRUE //Can be affected by belly temperature
+	var/eating_privacy_global = TRUE //Makes eating attempt/success messages only reach for subtle range if true, overwritten by belly-specific var
+	var/vore_death_privacy = TRUE //Makes it so that vore deaths don't get advertised to ghosts
+	var/allow_mimicry = FALSE
+	var/allowtemp = FALSE //Can be affected by belly temperature
 
 	// These are 'modifier' prefs, do nothing on their own but pair with drop_prey/drop_pred settings.
 	var/drop_vore = TRUE
