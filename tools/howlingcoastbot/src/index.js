@@ -17,6 +17,7 @@ const {
 } = require('discord.js');
 const { sendTopic } = require('./byond');
 const { LinkStore } = require('./store');
+const { createLinkUpdater } = require('./whitelistRole');
 const { fetchGuildMember } = require('./membership');
 const { createServer } = require('./server');
 const { formatGameStatus, formatPlayers, formatAdmins } = require('./topicReplies');
@@ -32,6 +33,7 @@ const configDir = path.dirname(configPath);
 const gameDir = path.basename(configDir) === 'config' ? path.dirname(configDir) : ROOT;
 const linksFile = path.resolve(gameDir, config.linksFile);
 const store = new LinkStore(linksFile);
+const updateLink = createLinkUpdater(store, guild, config.discord.whitelistRoleId);
 console.log(`[links] Loaded ${store.byCkey.size} link(s) from ${linksFile}`);
 
 // GuildPresences is a privileged intent; only request it when the config
@@ -43,6 +45,7 @@ if (config.presence.kickOfflineSweep || config.presence.requireOnlineForLogin) {
 }
 
 const client = new Client({ intents });
+client.on(Events.Error, (err) => console.error('[discord] Client error:', err));
 
 function guild() {
 	return client.guilds.cache.get(config.discord.guildId) || null;
@@ -63,32 +66,43 @@ async function kickForLeaving(ckey, reason) {
 
 client.on(Events.ClientReady, () => {
 	console.log(`[discord] logged in as ${client.user.tag}`);
-	client.user.setActivity('the Howling Coast');
+	try {
+		client.user.setActivity('the Howling Coast');
+	} catch (err) {
+		console.error('[discord] Could not set activity:', err);
+	}
 	registerCommands().catch((err) => console.error('[discord] command registration failed:', err));
 });
 
 client.on(Events.GuildMemberRemove, async (member) => {
-	if (!config.presence.kickOnLeave || member.guild.id !== config.discord.guildId
-		|| !member.guild.available || !store.ckeysFor(member.id).length) {
-		return;
-	}
-	if (await fetchGuildMember(member.guild, member.id) !== null) {
-		return;
-	}
-	for (const ckey of store.ckeysFor(member.id)) {
-		await kickForLeaving(ckey, 'left the discord').catch((err) => console.error('[presence]', err));
+	try {
+		if (!config.presence.kickOnLeave || member.guild.id !== config.discord.guildId
+			|| !member.guild.available || !store.ckeysFor(member.id).length) {
+			return;
+		}
+		if (await fetchGuildMember(member.guild, member.id) !== null) {
+			return;
+		}
+		for (const ckey of store.ckeysFor(member.id)) {
+			await kickForLeaving(ckey, 'left the discord').catch((err) => console.error('[presence]', err));
+		}
+	} catch (err) {
+		console.error('[presence] Member leave handler failed:', err);
 	}
 });
 
 if (config.presence.kickMissingSweep || config.presence.kickOfflineSweep) {
 	let sweepRunning = false;
 	setInterval(async () => {
-		const g = guild();
-		if (sweepRunning || !client.isReady() || !g?.available) {
+		if (sweepRunning) {
 			return;
 		}
 		sweepRunning = true;
 		try {
+			const g = guild();
+			if (!client.isReady() || !g?.available) {
+				return;
+			}
 			for (const [ckey, discordId] of store.byCkey) {
 				const member = g.members.cache.get(discordId) ?? await fetchGuildMember(g, discordId);
 				if (store.discordId(ckey) !== discordId) {
@@ -100,6 +114,8 @@ if (config.presence.kickMissingSweep || config.presence.kickOfflineSweep) {
 					await kickForLeaving(ckey, 'offline presence').catch((err) => console.error('[presence]', err));
 				}
 			}
+		} catch (err) {
+			console.error('[presence] Membership sweep failed:', err);
 		} finally {
 			sweepRunning = false;
 		}
@@ -119,11 +135,15 @@ function linkedCkey(interaction) {
 }
 
 async function reply(interaction, text) {
-	const content = text.length > 1900 ? `${text.slice(0, 1898).trimEnd()}…` : text;
-	if (interaction.deferred || interaction.replied) {
-		await interaction.editReply({ content }).catch(() => {});
-	} else {
-		await interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
+	try {
+		const content = text.length > 1900 ? `${text.slice(0, 1898).trimEnd()}…` : text;
+		if (interaction.deferred || interaction.replied) {
+			await interaction.editReply({ content });
+		} else {
+			await interaction.reply({ content, flags: MessageFlags.Ephemeral });
+		}
+	} catch (err) {
+		console.error('[discord] Could not send interaction reply:', err);
 	}
 }
 
@@ -167,11 +187,11 @@ async function registerCommands() {
 	console.log('[discord] slash commands registered');
 }
 
-client.on('interactionCreate', async (interaction) => {
-	if (!interaction.isChatInputCommand()) {
-		return;
-	}
+client.on(Events.InteractionCreate, async (interaction) => {
 	try {
+		if (!interaction.isChatInputCommand()) {
+			return;
+		}
 		const { commandName, options } = interaction;
 		const adminOnly = ['link', 'unlink', 'donator', 'kick', 'note', 'manifest', 'players', 'namecheck', 'adminwho'].includes(commandName);
 		if (adminOnly && !isAdmin(interaction)) {
@@ -187,13 +207,15 @@ client.on('interactionCreate', async (interaction) => {
 				}
 				const ckey = options.getString('ckey').toLowerCase();
 				const user = options.getUser('user') || interaction.user;
-				store.link(ckey, user.id);
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+				await updateLink(ckey, user.id);
 				await reply(interaction, `Linked \`${ckey}\` to ${user}. They can now pass the ${'`CheckWL`'} allowlist.`);
 				return;
 			}
 			case 'unlink': {
 				const ckey = options.getString('ckey').toLowerCase();
-				await reply(interaction, store.unlink(ckey) ? `Unlinked \`${ckey}\`.` : `\`${ckey}\` was not linked.`);
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+				await reply(interaction, (await updateLink(ckey)) ? `Unlinked \`${ckey}\`.` : `\`${ckey}\` was not linked.`);
 				return;
 			}
 			case 'links': {
@@ -258,13 +280,15 @@ client.on('interactionCreate', async (interaction) => {
 				await reply(interaction, 'Unknown command.');
 		}
 	} catch (err) {
-		await reply(interaction, `Error: ${err.message}`);
+		console.error(`[discord] /${interaction.commandName ?? 'unknown'} failed:`, err);
+		await reply(interaction, `Error: ${err instanceof Error ? err.message : String(err)}`);
 	}
 });
 
-client.login(config.discord.token);
+client.login(config.discord.token).catch((err) => console.error('[discord] Login failed:', err));
 
 const httpServer = createServer(config, store, guild);
+httpServer.on('error', (err) => console.error('[http] Listener error:', err));
 httpServer.listen(config.http.port, config.http.host, () => {
 	console.log(`[http] HowlingCoastBot endpoint listening on ${config.http.host}:${config.http.port}`);
 	console.log(`[http] Relay config ${configPath}, guild ${config.discord.guildId}, ahelps ${config.channels?.ahelps || 'disabled'}, roundStart ${config.channels?.roundStart || 'disabled'}`);

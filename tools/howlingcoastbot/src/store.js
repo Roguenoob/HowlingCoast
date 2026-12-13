@@ -24,10 +24,11 @@ class LinkStore {
 		}
 	}
 
-	save() {
+	save(links) {
 		const tmp = `${this.filePath}.tmp`;
-		fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(this.byCkey), null, '\t'));
+		fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(links), null, '\t'));
 		fs.renameSync(tmp, this.filePath);
+		this.byCkey = links;
 	}
 
 	ckey(discordId) {
@@ -48,21 +49,23 @@ class LinkStore {
 	}
 
 	link(ckey, discordId) {
-		for (const [other, id] of this.byCkey) {
+		const links = new Map(this.byCkey);
+		for (const [other, id] of links) {
 			if (id === discordId && other !== ckey) {
-				this.byCkey.delete(other);
+				links.delete(other);
 			}
 		}
-		this.byCkey.set(ckey, discordId);
-		this.save();
+		links.set(ckey, discordId);
+		this.save(links);
 	}
 
 	unlink(ckey) {
-		const had = this.byCkey.delete(ckey);
-		if (had) {
-			this.save();
+		const links = new Map(this.byCkey);
+		if (!links.delete(ckey)) {
+			return false;
 		}
-		return had;
+		this.save(links);
+		return true;
 	}
 }
 

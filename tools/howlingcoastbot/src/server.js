@@ -19,13 +19,24 @@ const loggedRelays = new Set(['/newround', '/newroundstarted', '/ahelprelay', '/
 
 function createServer(config, store, getGuild) {
 	const server = http.Server((req, res) => {
-		const url = new URL(req.url, 'http://localhost');
+		let url;
+		try {
+			url = new URL(req.url, 'http://localhost');
+		} catch (err) {
+			console.error('[http] Invalid request URL:', err.message);
+			json(res, 400, { ok: false, error: 'invalid request URL' });
+			return;
+		}
 		if (loggedRelays.has(url.pathname)) {
 			console.log(`[http] Received ${url.pathname}`);
 		}
 		handle(url).catch((err) => {
 			console.error(`[http] ${url.pathname} failed:`, err);
-			json(res, 500, { ok: false, error: String(err) });
+			if (res.headersSent) {
+				res.destroy();
+			} else if (!res.destroyed) {
+				json(res, 500, { ok: false, error: String(err) });
+			}
 		});
 
 		async function handle(url) {
