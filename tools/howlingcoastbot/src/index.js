@@ -12,7 +12,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-	Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder, PermissionFlagsBits,
+	Client, Events, GatewayIntentBits, REST, Routes, SlashCommandBuilder, PermissionFlagsBits, MessageFlags,
 } = require('discord.js');
 const { sendTopic } = require('./byond');
 const { LinkStore } = require('./store');
@@ -56,7 +56,7 @@ async function kickForLeaving(ckey, reason) {
 	console.log(`[presence] kicked ${ckey} (${reason}): ${response}`);
 }
 
-client.on('ready', () => {
+client.on(Events.ClientReady, () => {
 	console.log(`[discord] logged in as ${client.user.tag}`);
 	client.user.setActivity('the Howling Coast');
 	registerCommands().catch((err) => console.error('[discord] command registration failed:', err));
@@ -109,11 +109,11 @@ function linkedCkey(interaction) {
 }
 
 async function reply(interaction, text) {
-	const payload = { content: text.slice(0, 1900), ephemeral: true };
+	const content = text.slice(0, 1900);
 	if (interaction.deferred || interaction.replied) {
-		await interaction.editReply(payload).catch(() => {});
+		await interaction.editReply({ content }).catch(() => {});
 	} else {
-		await interaction.reply(payload).catch(() => {});
+		await interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
 	}
 }
 
@@ -217,15 +217,15 @@ client.on('interactionCreate', async (interaction) => {
 				return;
 			}
 			case 'manifest':
-				await interaction.deferReply({ ephemeral: true });
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 				await reply(interaction, (await topic('fetchmanifest=1')) || 'No response.');
 				return;
 			case 'players':
-				await interaction.deferReply({ ephemeral: true });
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 				await reply(interaction, (await topic('fetchplayers=1')) || 'No response.');
 				return;
 			case 'gamestatus':
-				await interaction.deferReply({ ephemeral: true });
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 				await reply(interaction, JSON.stringify(await topic('status=1')) || 'No response.');
 				return;
 			case 'namecheck': {
@@ -233,12 +233,12 @@ client.on('interactionCreate', async (interaction) => {
 				// game side: world_topic.dm namecheck -> keywords_lookup(query, 1);
 				// `sender` shows up in the in-game admin alert and the admin log
 				const params = keyed(`namecheck=${encodeURIComponent(query)}&sender=${encodeURIComponent(`Discord:${interaction.user.tag}`)}`);
-				await interaction.deferReply({ ephemeral: true });
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 				await reply(interaction, (await topic(params)) || 'No response (game returned nothing).');
 				return;
 			}
 			case 'adminwho':
-				await interaction.deferReply({ ephemeral: true });
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 				await reply(interaction, (await topic(keyed('adminwho=1'))) || 'No response.');
 				return;
 			default:
