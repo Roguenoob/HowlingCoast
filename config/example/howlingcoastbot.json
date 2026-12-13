@@ -1,0 +1,33 @@
+{
+  "discord": {
+    "token": "PUT_DISCORD_BOT_TOKEN_HERE",
+    "guildId": "PUT_GUILD_ID_HERE",
+    "adminRoleIds": ["ROLE_ID_THAT_MAY_USE_ADMIN_COMMANDS"],
+    "roundStartRoleId": ""
+  },
+  "game": {
+    "address": "127.0.0.1",
+    "port": 4136,
+    "commsKey": "MUST_MATCH_COMMS_KEY_IN_config/comms.txt"
+  },
+  "http": {
+    "host": "127.0.0.1",
+    "port": 3000
+  },
+  "channels": {
+    "notes": "CHANNEL_ID_FOR_NOTE_RELAYS",
+    "bans": "CHANNEL_ID_FOR_BAN_RELAYS",
+    "ahelps": "CHANNEL_ID_FOR_AHELP_RELAYS",
+    "fax": "CHANNEL_ID_FOR_MISSIVES",
+    "roundStart": "CHANNEL_ID_FOR_ROUND_ANNOUNCEMENTS"
+  },
+  "presence": {
+    "kickOnLeave": true,
+    "kickMissingSweep": true,
+    "kickOfflineSweep": false,
+    "sweepIntervalMinutes": 5,
+    "requireOnlineForLogin": false
+  },
+  "linksFile": "data/howlingcoastbot/links.json",
+  "allowSelfLink": false
+}

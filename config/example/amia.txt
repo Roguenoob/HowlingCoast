@@ -1,0 +1,13 @@
+## Howling Coast bot (HowlingCoastBot) connection settings.
+## The bot serves the HTTP endpoints on AMIA_ADDRESS:AMIA_PORT and is
+## implemented in tools/howlingcoastbot/.
+##
+## Without AMIA_ENABLED the game-side checks are bypassed and every
+## connection is allowed (see amia_whitelistcheck()).
+#AMIA_ENABLED
+#AMIA_ADDRESS 127.0.0.1
+#AMIA_PORT 3000
+
+## The bot must send this key on topics that require it (kickplayer,
+## givebenefits, makenote). Set the same value in the bot's config.json as
+## game.commsKey. Also lives in comms.txt as COMMS_KEY.

@@ -1,5 +1,6 @@
 /datum/world_topic/makenote
 	keyword = "makenote"
+	require_comms_key = TRUE
 
 /datum/world_topic/makenote/Run(list/input)
 	if(!SSdbcore.Connect())
