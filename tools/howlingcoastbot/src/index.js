@@ -1,0 +1,257 @@
+'use strict';
+/*
+ * Discord half of the bot: presence enforcement + admin commands that talk
+ * back to the game over world/Topic (see src/byond.js).
+ *
+ * Game topics used here (modular_ochrevalley/code/modules/dcbot/):
+ *   kickplayer?ckey=          require_comms_key - kicks a client
+ *   givebenefits?ckey=        require_comms_key - adds donator rewards
+ *   makenote?target=&admin=&severity=&message=  no key, admin must be in-game admin
+ *   fetchmanifest / fetchplayers / status / adminwho   read-only queries
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const {
+	Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder, PermissionFlagsBits,
+} = require('discord.js');
+const { sendTopic } = require('./byond');
+const { LinkStore } = require('./store');
+const { createServer } = require('./server');
+
+// Repo root: src/ -> howlingcoastbot/ -> tools/ -> <root>
+const ROOT = path.join(__dirname, '..', '..', '..');
+
+// Config lives in the repo's top-level config/ dir, data in top-level data/.
+const configPath = process.argv[2] || path.join(ROOT, 'config', 'howlingcoastbot.json');
+const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+const linksFile = path.isAbsolute(config.linksFile)
+	? config.linksFile
+	: path.join(ROOT, config.linksFile);
+const store = new LinkStore(linksFile);
+
+// GuildPresences is a privileged intent; only request it when the config
+// actually reads presence data, so membership-only deployments don't need
+// it approved in the developer portal.
+const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers];
+if (config.presence.kickOfflineSweep || config.presence.requireOnlineForLogin) {
+	intents.push(GatewayIntentBits.GuildPresences);
+}
+
+const client = new Client({ intents });
+
+function guild() {
+	return client.guilds.cache.get(config.discord.guildId) || null;
+}
+
+async function topic(params) {
+	return sendTopic(config.game.address, config.game.port, params);
+}
+
+function keyed(params) {
+	return `key=${encodeURIComponent(config.game.commsKey)}&${params}`;
+}
+
+async function kickForLeaving(ckey, reason) {
+	const response = await topic(`kickplayer=1&${keyed(`ckey=${encodeURIComponent(ckey)}`)}`);
+	console.log(`[presence] kicked ${ckey} (${reason}): ${response}`);
+}
+
+client.on('ready', () => {
+	console.log(`[discord] logged in as ${client.user.tag}`);
+	client.user.setActivity('the Ochre Valley border');
+	registerCommands().catch((err) => console.error('[discord] command registration failed:', err));
+});
+
+client.on('guildMemberRemove', async (member) => {
+	if (!config.presence.kickOnLeave) {
+		return;
+	}
+	for (const ckey of store.ckeysFor(member.id)) {
+		await kickForLeaving(ckey, 'left the discord').catch((err) => console.error('[presence]', err));
+	}
+});
+
+if (config.presence.kickMissingSweep || config.presence.kickOfflineSweep) {
+	setInterval(async () => {
+		const g = guild();
+		if (!g) {
+			return;
+		}
+		for (const [ckey, discordId] of store.byCkey) {
+			const member = g.members.cache.get(discordId);
+			if (!member) {
+				// left the discord (event missed while the bot was down, etc.)
+				if (config.presence.kickMissingSweep) {
+					await kickForLeaving(ckey, 'not in the discord').catch(() => {});
+				}
+				continue;
+			}
+			// still in the guild: only kicked when explicitly opted into
+			// offline-presence enforcement (needs GuildPresences to be reliable)
+			const status = member.presence?.status || 'offline';
+			if (config.presence.kickOfflineSweep && status === 'offline') {
+				await kickForLeaving(ckey, 'offline presence').catch(() => {});
+			}
+		}
+	}, Math.max(1, config.presence.sweepIntervalMinutes || 5) * 60 * 1000);
+}
+
+const isAdmin = (interaction) =>
+	interaction.member.roles.cache.some((r) => config.discord.adminRoleIds.includes(r.id))
+	|| interaction.member.permissions.has(PermissionFlagsBits.Administrator);
+
+function linkedCkey(interaction) {
+	const ckey = store.ckey(interaction.user.id);
+	if (!ckey) {
+		throw new Error('Your discord account has no linked ckey. Ask an admin to `/link` it.');
+	}
+	return ckey;
+}
+
+async function reply(interaction, text) {
+	const payload = { content: text.slice(0, 1900), ephemeral: true };
+	if (interaction.deferred || interaction.replied) {
+		await interaction.editReply(payload).catch(() => {});
+	} else {
+		await interaction.reply(payload).catch(() => {});
+	}
+}
+
+const commands = [
+	new SlashCommandBuilder().setName('link')
+		.setDescription('Link a ckey to a discord account (enables the server allowlist)')
+		.addStringOption((o) => o.setName('ckey').setDescription('BYOND ckey').setRequired(true))
+		.addUserOption((o) => o.setName('user').setDescription('Discord user (defaults to yourself)')),
+	new SlashCommandBuilder().setName('unlink')
+		.setDescription('Remove a ckey link')
+		.addStringOption((o) => o.setName('ckey').setDescription('BYOND ckey').setRequired(true)),
+	new SlashCommandBuilder().setName('links')
+		.setDescription('Show the ckey linked to a user')
+		.addUserOption((o) => o.setName('user').setDescription('Discord user (defaults to yourself)')),
+	new SlashCommandBuilder().setName('donator')
+		.setDescription('Grant donator rewards in-game (givebenefits topic)')
+		.addStringOption((o) => o.setName('ckey').setDescription('BYOND ckey').setRequired(true)),
+	new SlashCommandBuilder().setName('kick')
+		.setDescription('Manually kick a player from the game server')
+		.addStringOption((o) => o.setName('ckey').setDescription('BYOND ckey').setRequired(true)),
+	new SlashCommandBuilder().setName('note')
+		.setDescription('Create an in-game admin note (makenote topic)')
+		.addStringOption((o) => o.setName('target').setDescription('Target ckey').setRequired(true))
+		.addStringOption((o) => o.setName('severity').setDescription('Severity').setRequired(true))
+		.addStringOption((o) => o.setName('message').setDescription('Note text').setRequired(true)),
+	new SlashCommandBuilder().setName('manifest').setDescription('Fetch the in-game crew manifest'),
+	new SlashCommandBuilder().setName('players').setDescription('List connected ckeys'),
+	new SlashCommandBuilder().setName('gamestatus').setDescription('Game server status'),
+	new SlashCommandBuilder().setName('namecheck')
+		.setDescription('Look up players by name/ckey (ckey, antag flag, admin links)')
+		.addStringOption((o) => o.setName('query').setDescription('Name or ckey to search for').setRequired(true)),
+	new SlashCommandBuilder().setName('adminwho').setDescription('List admins currently on the server'),
+];
+
+async function registerCommands() {
+	const rest = new REST({ version: '10' }).setToken(config.discord.token);
+	await rest.put(
+		Routes.applicationGuildCommands(client.user.id, config.discord.guildId),
+		{ body: commands.map((c) => c.toJSON()) },
+	);
+	console.log('[discord] slash commands registered');
+}
+
+client.on('interactionCreate', async (interaction) => {
+	if (!interaction.isChatInputCommand()) {
+		return;
+	}
+	try {
+		const { commandName, options } = interaction;
+		const adminOnly = ['link', 'unlink', 'donator', 'kick', 'note', 'manifest', 'players', 'namecheck', 'adminwho'].includes(commandName);
+		if (adminOnly && !isAdmin(interaction)) {
+			await reply(interaction, 'You need an admin role for that.');
+			return;
+		}
+
+		switch (commandName) {
+			case 'link': {
+				if (!isAdmin(interaction) && !config.allowSelfLink) {
+					await reply(interaction, 'Self-linking is disabled; open a ticket instead.');
+					return;
+				}
+				const ckey = options.getString('ckey').toLowerCase();
+				const user = options.getUser('user') || interaction.user;
+				store.link(ckey, user.id);
+				await reply(interaction, `Linked \`${ckey}\` to ${user}. They can now pass the ${'`CheckWL`'} allowlist.`);
+				return;
+			}
+			case 'unlink': {
+				const ckey = options.getString('ckey').toLowerCase();
+				await reply(interaction, store.unlink(ckey) ? `Unlinked \`${ckey}\`.` : `\`${ckey}\` was not linked.`);
+				return;
+			}
+			case 'links': {
+				const user = options.getUser('user') || interaction.user;
+				const ckeys = store.ckeysFor(user.id);
+				await reply(interaction, ckeys.length ? `${user} -> ${ckeys.map((c) => `\`${c}\``).join(', ')}` : `${user} has no linked ckey.`);
+				return;
+			}
+			case 'donator': {
+				const ckey = options.getString('ckey').toLowerCase();
+				const response = await topic(`givebenefits=1&${keyed(`ckey=${encodeURIComponent(ckey)}`)}`);
+				await reply(interaction, `\`givebenefits ${ckey}\` -> ${response}`);
+				return;
+			}
+			case 'kick': {
+				const ckey = options.getString('ckey').toLowerCase();
+				const response = await topic(`kickplayer=1&${keyed(`ckey=${encodeURIComponent(ckey)}`)}`);
+				await reply(interaction, `\`kickplayer ${ckey}\` -> ${response}`);
+				return;
+			}
+			case 'note': {
+				const adminCkey = linkedCkey(interaction);
+				const params = keyed([
+					`target=${encodeURIComponent(options.getString('target').toLowerCase())}`,
+					`admin=${encodeURIComponent(adminCkey)}`,
+					`severity=${encodeURIComponent(options.getString('severity'))}`,
+					`message=${encodeURIComponent(options.getString('message'))}`,
+				].join('&'));
+				const response = await topic(`makenote=1&${params}`);
+				await reply(interaction, `\`makenote\` -> ${response}`);
+				return;
+			}
+			case 'manifest':
+				await interaction.deferReply({ ephemeral: true });
+				await reply(interaction, (await topic('fetchmanifest=1')) || 'No response.');
+				return;
+			case 'players':
+				await interaction.deferReply({ ephemeral: true });
+				await reply(interaction, (await topic('fetchplayers=1')) || 'No response.');
+				return;
+			case 'gamestatus':
+				await interaction.deferReply({ ephemeral: true });
+				await reply(interaction, JSON.stringify(await topic('status=1')) || 'No response.');
+				return;
+			case 'namecheck': {
+				const query = options.getString('query');
+				// game side: world_topic.dm namecheck -> keywords_lookup(query, 1);
+				// `sender` shows up in the in-game admin alert and the admin log
+				const params = keyed(`namecheck=${encodeURIComponent(query)}&sender=${encodeURIComponent(`Discord:${interaction.user.tag}`)}`);
+				await interaction.deferReply({ ephemeral: true });
+				await reply(interaction, (await topic(params)) || 'No response (game returned nothing).');
+				return;
+			}
+			case 'adminwho':
+				await interaction.deferReply({ ephemeral: true });
+				await reply(interaction, (await topic(keyed('adminwho=1'))) || 'No response.');
+				return;
+			default:
+				await reply(interaction, 'Unknown command.');
+		}
+	} catch (err) {
+		await reply(interaction, `Error: ${err.message}`);
+	}
+});
+
+client.login(config.discord.token);
+
+const httpServer = createServer(config, store, guild);
+httpServer.listen(config.http.port, config.http.host, () => {
+	console.log(`[http] HowlingCoastBot endpoint listening on ${config.http.host}:${config.http.port}`);
+});

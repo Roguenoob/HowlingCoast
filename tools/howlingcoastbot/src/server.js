@@ -1,0 +1,249 @@
+'use strict';
+/*
+ * HTTP half of the HowlingCoastBot protocol. The game calls these endpoints with
+ * world.Export() (GET, url-encoded query params):
+ *
+ *   /CheckWL?ckey=            -> {"ok": bool}   login allowlist gate (IsBanned.dm)
+ *   /noterelay                -> admin note / watchlist / note-removal relay
+ *   /banrelay                 -> ban relay
+ *   /ahelprelay               -> admin help relay (admins param is a JSON list)
+ *   /ahelphandled             -> a ticket was picked up
+ *   /sendfax                  -> IC missive from a player to a job role
+ *   /newround                 -> round lobby created (IC date + holidays)
+ *   /newroundstarted          -> round actually started (actors + pop)
+ */
+const http = require('node:http');
+
+function createServer(config, store, getGuild) {
+	const server = http.Server((req, res) => {
+		const url = new URL(req.url, 'http://localhost');
+		handle(url).catch((err) => {
+			console.error(`[http] ${url.pathname} failed:`, err);
+			json(res, 500, { ok: false, error: String(err) });
+		});
+
+		async function handle(url) {
+			const q = url.searchParams;
+			switch (url.pathname) {
+				case '/CheckWL': {
+					const ckey = (q.get('ckey') || '').toLowerCase();
+					const ok = isWhitelisted(ckey);
+					json(res, 200, { ok });
+					return;
+				}
+				case '/noterelay': {
+					const severity = q.get('severity');
+					const title = severity === 'removed'
+						? 'Note/watchlist removed'
+						: severity === 'watchlisted'
+							? 'Player watchlisted'
+							: 'Note created';
+					await postTo('notes', {
+						title,
+						fields: [
+							['Round', q.get('roundid')],
+							['Target', q.get('target')],
+							['Admin', q.get('admin')],
+							['Severity', severity === 'null' ? 'none' : severity],
+							['Text', q.get('text')],
+						],
+					});
+					json(res, 200, { ok: true });
+					return;
+				}
+				case '/banrelay': {
+					await postTo('bans', {
+						title: 'Ban issued',
+						fields: [
+							['Round', q.get('roundid')],
+							['Target', q.get('target')],
+							['Admin', q.get('admin')],
+							['Role', q.get('role')],
+							['Duration', q.get('time')],
+							['Reason', q.get('text')],
+						],
+					});
+					json(res, 200, { ok: true });
+					return;
+				}
+				case '/ahelprelay': {
+					await relayAhelp(q);
+					json(res, 200, { ok: true });
+					return;
+				}
+				case '/ahelphandled': {
+					await announceHandled(q);
+					json(res, 200, { ok: true });
+					return;
+				}
+				case '/sendfax': {
+					await postTo('fax', {
+						title: `Missive for ${q.get('role') || 'unknown role'}`,
+						fields: [['Message', q.get('msg')]],
+					});
+					json(res, 200, { ok: true });
+					return;
+				}
+				case '/newround': {
+					let holidays = q.get('holidays');
+					try {
+						holidays = JSON.parse(holidays).join('');
+					} catch {
+						// keep raw
+					}
+					await postTo('roundStart', {
+						title: 'A new round is forming',
+						fields: [
+							['IC Date', q.get('date')],
+							['This week', holidays || 'no holidays'],
+						],
+					});
+					json(res, 200, { ok: true });
+					return;
+				}
+				case '/newroundstarted': {
+					let actors = q.get('actors');
+					try {
+						actors = JSON.parse(actors).join('');
+					} catch {
+						// keep raw
+					}
+					await postTo('roundStart', {
+						title: 'Round started',
+						fields: [
+							['Players', q.get('totalplayers')],
+							['Cast', actors],
+						],
+						mentionRoleIds: roundStartRoleIds(),
+					});
+					json(res, 200, { ok: true });
+					return;
+				}
+				default:
+					json(res, 404, { ok: false, error: 'unknown endpoint' });
+			}
+		}
+	});
+
+	function isWhitelisted(ckey) {
+		if (!ckey) {
+			return false;
+		}
+		const discordId = store.discordId(ckey);
+		if (!discordId) {
+			return false;
+		}
+		const guild = getGuild();
+		if (!guild) {
+			return false;
+		}
+		const member = guild.members.cache.get(discordId);
+		if (!member) {
+			return false; // left the discord: allowlist lost
+		}
+		if (config.presence.requireOnlineForLogin) {
+			const status = member.presence?.status || 'offline';
+			if (status === 'offline') {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	const ahelpMessages = new Map(); // ticketid -> discord message id
+
+	async function relayAhelp(q) {
+		const channel = channelFor('ahelps');
+		if (!channel) {
+			return;
+		}
+		let admins = q.get('admins');
+		try {
+			admins = JSON.parse(admins).flat().filter(Boolean).join(', ');
+		} catch {
+			// keep raw
+		}
+		const msg = await channel.send({
+			embeds: [{
+				title: `Adminhelp #${q.get('ticketid')}`,
+				color: 0xd0342c,
+				fields: [
+					['Round', q.get('roundid')],
+					['Round time', q.get('roundtime')],
+					['Player', q.get('ckey')],
+					['Message', q.get('msg')],
+					['Admins online', admins || 'none'],
+				],
+			}],
+		});
+		if (q.get('ticketid')) {
+			ahelpMessages.set(q.get('ticketid'), msg.id);
+		}
+	}
+
+	async function announceHandled(q) {
+		const channel = channelFor('ahelps');
+		if (!channel) {
+			return;
+		}
+		const ticketId = q.get('ticketid');
+		const messageId = ahelpMessages.get(ticketId);
+		ahelpMessages.delete(ticketId);
+		const text = `Ticket #${ticketId} handled by ${q.get('handler')}`;
+		if (messageId) {
+			const msg = await channel.messages.fetch(messageId).catch(() => null);
+			if (msg) {
+				await msg.reply(text);
+				return;
+			}
+		}
+		await channel.send(text);
+	}
+
+	function channelFor(name) {
+		const id = config.channels[name];
+		const guild = getGuild();
+		return id && guild ? guild.channels.cache.get(id) || null : null;
+	}
+
+	// discord.roundStartRoleId: single role id or array of role ids to ping on
+	// the round-start message; absent/empty means no ping.
+	function roundStartRoleIds() {
+		const raw = config.discord.roundStartRoleId;
+		if (Array.isArray(raw)) {
+			return raw.filter(Boolean);
+		}
+		return raw ? [raw] : [];
+	}
+
+	async function postTo(name, { title, fields, mentionRoleIds = [] }) {
+		const channel = channelFor(name);
+		if (!channel) {
+			return;
+		}
+		const payload = {
+			embeds: [{
+				title,
+				color: 0x8f5b2a,
+				fields: fields
+					.filter(([, value]) => value !== undefined && value !== null && value !== '')
+					.map(([name_, value]) => ({ name: name_, value: String(value).slice(0, 1024) || '\u200b' })),
+			}],
+		};
+		if (mentionRoleIds.length) {
+			payload.content = mentionRoleIds.map((id) => `<@&${id}>`).join(' ');
+			payload.allowedMentions = { roles: mentionRoleIds };
+		}
+		await channel.send(payload);
+	}
+
+	function json(res, status, body) {
+		const data = JSON.stringify(body);
+		res.writeHead(status, { 'Content-Type': 'application/json' });
+		res.end(data);
+	}
+
+	return server;
+}
+
+module.exports = { createServer };

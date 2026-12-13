@@ -36,3 +36,16 @@ cd ..
 echo "Compiling tgui..."
 cd "$1"
 env TG_BOOTSTRAP_CACHE="$original_dir" TG_BOOTSTRAP_NODE_LINUX=1 CBT_BUILD_MODE="TGS" tools/bootstrap/javascript.sh tools/build/build.ts
+
+# install HowlingCoastBot (discord bot) dependencies
+# non-fatal: the bot is optional and the server runs fine without it
+if [ -f "$original_dir/tools/howlingcoastbot/package.json" ]; then
+	if command -v npm > /dev/null 2>&1; then
+		echo "Installing HowlingCoastBot dependencies..."
+		cd "$original_dir/tools/howlingcoastbot"
+		npm install --omit=dev || echo "WARNING: HowlingCoastBot dependency install failed, the bot will not launch."
+		cd "$original_dir"
+	else
+		echo "WARNING: npm is not installed, HowlingCoastBot dependencies were not installed."
+	fi
+fi
