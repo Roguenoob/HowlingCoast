@@ -13,6 +13,7 @@
  *   /newroundstarted          -> round actually started (actors + pop)
  */
 const http = require('node:http');
+const { fetchGuildMember } = require('./membership');
 
 const loggedRelays = new Set(['/newround', '/newroundstarted', '/ahelprelay', '/ahelphandled']);
 
@@ -32,7 +33,7 @@ function createServer(config, store, getGuild) {
 			switch (url.pathname) {
 				case '/CheckWL': {
 					const ckey = (q.get('ckey') || '').toLowerCase();
-					const ok = isWhitelisted(ckey);
+					const ok = await isWhitelisted(ckey);
 					json(res, 200, { ok });
 					return;
 				}
@@ -130,7 +131,7 @@ function createServer(config, store, getGuild) {
 		}
 	});
 
-	function isWhitelisted(ckey) {
+	async function isWhitelisted(ckey) {
 		if (!ckey) {
 			return false;
 		}
@@ -142,9 +143,9 @@ function createServer(config, store, getGuild) {
 		if (!guild) {
 			return false;
 		}
-		const member = guild.members.cache.get(discordId);
-		if (!member) {
-			return false; // left the discord: allowlist lost
+		const member = guild.members.cache.get(discordId) ?? await fetchGuildMember(guild, discordId);
+		if (!member || store.discordId(ckey) !== discordId) {
+			return false;
 		}
 		if (config.presence.requireOnlineForLogin) {
 			const status = member.presence?.status || 'offline';
