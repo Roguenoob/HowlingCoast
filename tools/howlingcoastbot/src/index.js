@@ -17,6 +17,7 @@ const {
 const { sendTopic } = require('./byond');
 const { LinkStore } = require('./store');
 const { createServer } = require('./server');
+const { formatGameStatus, formatPlayers, formatAdmins } = require('./topicReplies');
 
 // Repo root: src/ -> howlingcoastbot/ -> tools/ -> <root>
 const ROOT = path.join(__dirname, '..', '..', '..');
@@ -109,7 +110,7 @@ function linkedCkey(interaction) {
 }
 
 async function reply(interaction, text) {
-	const content = text.slice(0, 1900);
+	const content = text.length > 1900 ? `${text.slice(0, 1898).trimEnd()}…` : text;
 	if (interaction.deferred || interaction.replied) {
 		await interaction.editReply({ content }).catch(() => {});
 	} else {
@@ -195,13 +196,13 @@ client.on('interactionCreate', async (interaction) => {
 			case 'donator': {
 				const ckey = options.getString('ckey').toLowerCase();
 				const response = await topic(`givebenefits=1&${keyed(`ckey=${encodeURIComponent(ckey)}`)}`);
-				await reply(interaction, `\`givebenefits ${ckey}\` -> ${response}`);
+				await reply(interaction, `**Donator benefits**\n${response ?? 'The game server returned no result.'}`);
 				return;
 			}
 			case 'kick': {
 				const ckey = options.getString('ckey').toLowerCase();
 				const response = await topic(`kickplayer=1&${keyed(`ckey=${encodeURIComponent(ckey)}`)}`);
-				await reply(interaction, `\`kickplayer ${ckey}\` -> ${response}`);
+				await reply(interaction, `**Kick player**\n${response ?? 'The game server returned no result.'}`);
 				return;
 			}
 			case 'note': {
@@ -213,20 +214,20 @@ client.on('interactionCreate', async (interaction) => {
 					`message=${encodeURIComponent(options.getString('message'))}`,
 				].join('&'));
 				const response = await topic(`makenote=1&${params}`);
-				await reply(interaction, `\`makenote\` -> ${response}`);
+				await reply(interaction, `**Admin note**\n${response ?? 'The game server returned no result.'}`);
 				return;
 			}
 			case 'manifest':
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await reply(interaction, (await topic('fetchmanifest=1')) || 'No response.');
+				await reply(interaction, `**Crew manifest**\n${(await topic('fetchmanifest=1'))?.trim() || 'The game server returned no manifest.'}`);
 				return;
 			case 'players':
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await reply(interaction, (await topic('fetchplayers=1')) || 'No response.');
+				await reply(interaction, formatPlayers(await topic('fetchplayers=1')));
 				return;
 			case 'gamestatus':
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await reply(interaction, JSON.stringify(await topic('status=1')) || 'No response.');
+				await reply(interaction, formatGameStatus(await topic('status=1')));
 				return;
 			case 'namecheck': {
 				const query = options.getString('query');
@@ -234,12 +235,12 @@ client.on('interactionCreate', async (interaction) => {
 				// `sender` shows up in the in-game admin alert and the admin log
 				const params = keyed(`namecheck=${encodeURIComponent(query)}&sender=${encodeURIComponent(`Discord:${interaction.user.tag}`)}`);
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await reply(interaction, (await topic(params)) || 'No response (game returned nothing).');
+				await reply(interaction, `**Name check**\n${(await topic(params)) || 'The game server returned no matches.'}`);
 				return;
 			}
 			case 'adminwho':
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await reply(interaction, (await topic(keyed('adminwho=1'))) || 'No response.');
+				await reply(interaction, formatAdmins(await topic(keyed('adminwho=1'))));
 				return;
 			default:
 				await reply(interaction, 'Unknown command.');
