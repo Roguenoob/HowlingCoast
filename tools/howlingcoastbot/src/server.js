@@ -97,11 +97,12 @@ function createServer(config, store, getGuild) {
 						// keep raw
 					}
 					await postTo('roundStart', {
-						title: 'A new round is forming',
+						title: 'A new round is starting',
 						fields: [
 							['IC Date', q.get('date')],
 							['This week', holidays || 'no holidays'],
 						],
+						mentionRoleIds: roundStartRoleIds(),
 					});
 					json(res, 200, { ok: true });
 					return;
@@ -119,7 +120,6 @@ function createServer(config, store, getGuild) {
 							['Players', q.get('totalplayers')],
 							['Cast', actors],
 						],
-						mentionRoleIds: roundStartRoleIds(),
 					});
 					json(res, 200, { ok: true });
 					return;
@@ -169,6 +169,7 @@ function createServer(config, store, getGuild) {
 			// keep raw
 		}
 		const msg = await channel.send({
+			...roleMentions(config.discord?.adminRoleIds),
 			embeds: [{
 				title: `Adminhelp #${q.get('ticketid')}`,
 				color: 0xd0342c,
@@ -226,7 +227,7 @@ function createServer(config, store, getGuild) {
 	}
 
 	// discord.roundStartRoleId: single role id or array of role ids to ping on
-	// the round-start message; absent/empty means no ping.
+	// the lobby announcement; absent/empty means no ping.
 	function roundStartRoleIds() {
 		const raw = config.discord.roundStartRoleId;
 		if (Array.isArray(raw)) {
@@ -241,20 +242,27 @@ function createServer(config, store, getGuild) {
 			return;
 		}
 		const payload = {
+			...roleMentions(mentionRoleIds),
 			embeds: [{
 				title,
 				color: 0x8f5b2a,
 				fields: embedFields(fields),
 			}],
 		};
-		if (mentionRoleIds.length) {
-			payload.content = mentionRoleIds.map((id) => `<@&${id}>`).join(' ');
-			payload.allowedMentions = { roles: mentionRoleIds };
-		}
 		const message = await channel.send(payload);
 		if (name === 'roundStart') {
 			console.log(`[http] Posted round announcement to channels.roundStart (${channel.id}) as ${message.id}`);
 		}
+	}
+
+	function roleMentions(roleIds) {
+		if (!Array.isArray(roleIds) || !roleIds.length) {
+			return {};
+		}
+		return {
+			content: roleIds.map((id) => `<@&${id}>`).join(' '),
+			allowedMentions: { parse: [], roles: roleIds },
+		};
 	}
 
 	function embedFields(fields) {
