@@ -12,11 +12,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-	Client, Events, GatewayIntentBits, REST, RESTJSONErrorCodes, Routes, SlashCommandBuilder,
+	Client, Events, GatewayIntentBits, REST, Routes, SlashCommandBuilder,
 	PermissionFlagsBits, MessageFlags,
 } = require('discord.js');
 const { sendTopic } = require('./byond');
 const { LinkStore } = require('./store');
+const { fetchGuildMember } = require('./membership');
 const { createServer } = require('./server');
 const { formatGameStatus, formatPlayers, formatAdmins } = require('./topicReplies');
 
@@ -24,12 +25,14 @@ const { formatGameStatus, formatPlayers, formatAdmins } = require('./topicReplie
 const ROOT = path.join(__dirname, '..', '..', '..');
 
 // Config lives in the repo's top-level config/ dir, data in top-level data/.
-const configPath = process.argv[2] || path.join(ROOT, 'config', 'howlingcoastbot.json');
+const configPath = path.resolve(process.argv[2] || path.join(ROOT, 'config', 'howlingcoastbot.json'));
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-const linksFile = path.isAbsolute(config.linksFile)
-	? config.linksFile
-	: path.join(ROOT, config.linksFile);
+// A bundled bot may run from a different directory than the live game config.
+const configDir = path.dirname(configPath);
+const gameDir = path.basename(configDir) === 'config' ? path.dirname(configDir) : ROOT;
+const linksFile = path.resolve(gameDir, config.linksFile);
 const store = new LinkStore(linksFile);
+console.log(`[links] Loaded ${store.byCkey.size} link(s) from ${linksFile}`);
 
 // GuildPresences is a privileged intent; only request it when the config
 // actually reads presence data, so membership-only deployments don't need
@@ -63,18 +66,6 @@ client.on(Events.ClientReady, () => {
 	client.user.setActivity('the Howling Coast');
 	registerCommands().catch((err) => console.error('[discord] command registration failed:', err));
 });
-
-async function fetchGuildMember(guild, discordId) {
-	try {
-		return await guild.members.fetch({ user: discordId, force: true });
-	} catch (err) {
-		if (err.code === RESTJSONErrorCodes.UnknownMember) {
-			return null;
-		}
-		console.error(`[presence] Could not check membership for Discord user ${discordId}:`, err);
-		return undefined;
-	}
-}
 
 client.on(Events.GuildMemberRemove, async (member) => {
 	if (!config.presence.kickOnLeave || member.guild.id !== config.discord.guildId
@@ -276,5 +267,5 @@ client.login(config.discord.token);
 const httpServer = createServer(config, store, guild);
 httpServer.listen(config.http.port, config.http.host, () => {
 	console.log(`[http] HowlingCoastBot endpoint listening on ${config.http.host}:${config.http.port}`);
-	console.log(`[http] Relay config ${path.resolve(configPath)}, guild ${config.discord.guildId}, ahelps ${config.channels?.ahelps || 'disabled'}, roundStart ${config.channels?.roundStart || 'disabled'}`);
+	console.log(`[http] Relay config ${configPath}, guild ${config.discord.guildId}, ahelps ${config.channels?.ahelps || 'disabled'}, roundStart ${config.channels?.roundStart || 'disabled'}`);
 });
