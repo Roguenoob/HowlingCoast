@@ -14,9 +14,14 @@
  */
 const http = require('node:http');
 
+const loggedRelays = new Set(['/newround', '/newroundstarted', '/ahelprelay', '/ahelphandled']);
+
 function createServer(config, store, getGuild) {
 	const server = http.Server((req, res) => {
 		const url = new URL(req.url, 'http://localhost');
+		if (loggedRelays.has(url.pathname)) {
+			console.log(`[http] Received ${url.pathname}`);
+		}
 		handle(url).catch((err) => {
 			console.error(`[http] ${url.pathname} failed:`, err);
 			json(res, 500, { ok: false, error: String(err) });
@@ -153,7 +158,7 @@ function createServer(config, store, getGuild) {
 	const ahelpMessages = new Map(); // ticketid -> discord message id
 
 	async function relayAhelp(q) {
-		const channel = getAhelpChannel();
+		const channel = relayChannel('ahelps');
 		if (!channel) {
 			return;
 		}
@@ -182,7 +187,7 @@ function createServer(config, store, getGuild) {
 	}
 
 	async function announceHandled(q) {
-		const channel = getAhelpChannel();
+		const channel = relayChannel('ahelps');
 		if (!channel) {
 			return;
 		}
@@ -200,21 +205,20 @@ function createServer(config, store, getGuild) {
 		await channel.send(text);
 	}
 
-	function getAhelpChannel() {
-		if (!config.channels?.ahelps) {
+	function relayChannel(name) {
+		const id = config.channels?.[name];
+		if (!id) {
 			return null;
 		}
-		const channel = channelFor('ahelps');
+		const guild = getGuild();
+		if (!guild) {
+			throw new Error(`Discord server ${config.discord.guildId} is unavailable for channels.${name}`);
+		}
+		const channel = guild.channels.cache.get(id);
 		if (typeof channel?.send !== 'function') {
-			throw new Error('The configured channels.ahelps channel is unavailable or cannot receive messages');
+			throw new Error(`channels.${name} (${id}) is unavailable or cannot receive messages in Discord server ${guild.id}`);
 		}
 		return channel;
-	}
-
-	function channelFor(name) {
-		const id = config.channels[name];
-		const guild = getGuild();
-		return id && guild ? guild.channels.cache.get(id) || null : null;
 	}
 
 	// discord.roundStartRoleId: single role id or array of role ids to ping on
@@ -228,7 +232,7 @@ function createServer(config, store, getGuild) {
 	}
 
 	async function postTo(name, { title, fields, mentionRoleIds = [] }) {
-		const channel = channelFor(name);
+		const channel = relayChannel(name);
 		if (!channel) {
 			return;
 		}
