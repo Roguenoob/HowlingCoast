@@ -7,7 +7,7 @@
 		"tgfont:build": "svgo icons && bun svgtofont.ts"
 	},
 	"dependencies": {
-		"svgo": "^3.3.5",
+		"svgo": "^4.1.0",
 		"svgtofont": "^6.6.0"
 	}
 }
