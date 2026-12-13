@@ -14,12 +14,12 @@ function createLinkUpdater(store, getGuild, roleId) {
 async function updateLink(store, getGuild, roleId, ckey, discordId) {
 	const previousId = store.discordId(ckey);
 	if (!discordId && !previousId) {
-		return false;
+		return null;
 	}
 	const saveLink = () => discordId ? store.link(ckey, discordId) : store.unlink(ckey);
 	if (!roleId) {
 		saveLink();
-		return true;
+		return discordId ?? previousId;
 	}
 
 	const guild = getGuild();
@@ -51,7 +51,7 @@ async function updateLink(store, getGuild, roleId, ckey, discordId) {
 			addedTargetRole = true;
 		}
 		saveLink();
-		return true;
+		return discordId ?? previousId;
 	} catch (err) {
 		const rollback = [];
 		if (addedTargetRole) {

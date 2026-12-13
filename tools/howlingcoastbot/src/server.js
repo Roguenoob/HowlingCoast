@@ -170,7 +170,7 @@ function createServer(config, store, getGuild) {
 	const ahelpMessages = new Map(); // ticketid -> discord message id
 
 	async function relayAhelp(q) {
-		const channel = relayChannel('ahelps');
+		const channel = relayChannel(config, getGuild, 'ahelps');
 		if (!channel) {
 			return;
 		}
@@ -201,7 +201,7 @@ function createServer(config, store, getGuild) {
 	}
 
 	async function announceHandled(q) {
-		const channel = relayChannel('ahelps');
+		const channel = relayChannel(config, getGuild, 'ahelps');
 		if (!channel) {
 			return;
 		}
@@ -219,25 +219,6 @@ function createServer(config, store, getGuild) {
 		await channel.send(text);
 	}
 
-	function relayChannel(name) {
-		const id = config.channels?.[name];
-		if (!id) {
-			if (name === 'ahelps' || name === 'roundStart') {
-				console.log(`[http] Skipped Discord relay because channels.${name} is unset`);
-			}
-			return null;
-		}
-		const guild = getGuild();
-		if (!guild) {
-			throw new Error(`Discord server ${config.discord.guildId} is unavailable for channels.${name}`);
-		}
-		const channel = guild.channels.cache.get(id);
-		if (typeof channel?.send !== 'function') {
-			throw new Error(`channels.${name} (${id}) is unavailable or cannot receive messages in Discord server ${guild.id}`);
-		}
-		return channel;
-	}
-
 	// discord.roundStartRoleId: single role id or array of role ids to ping on
 	// the lobby announcement; absent/empty means no ping.
 	function roundStartRoleIds() {
@@ -249,7 +230,7 @@ function createServer(config, store, getGuild) {
 	}
 
 	async function postTo(name, { title, fields, mentionRoleIds = [] }) {
-		const channel = relayChannel(name);
+		const channel = relayChannel(config, getGuild, name);
 		if (!channel) {
 			return;
 		}
@@ -292,4 +273,23 @@ function createServer(config, store, getGuild) {
 	return server;
 }
 
-module.exports = { createServer };
+function relayChannel(config, getGuild, name) {
+	const id = config.channels?.[name];
+	if (!id) {
+		if (name === 'ahelps' || name === 'roundStart') {
+			console.log(`[http] Skipped Discord relay because channels.${name} is unset`);
+		}
+		return null;
+	}
+	const guild = getGuild();
+	if (!guild) {
+		throw new Error(`Discord server ${config.discord.guildId} is unavailable for channels.${name}`);
+	}
+	const channel = guild.channels.cache.get(id);
+	if (typeof channel?.send !== 'function') {
+		throw new Error(`channels.${name} (${id}) is unavailable or cannot receive messages in Discord server ${guild.id}`);
+	}
+	return channel;
+}
+
+module.exports = { createServer, relayChannel };
