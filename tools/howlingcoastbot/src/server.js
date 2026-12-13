@@ -181,6 +181,7 @@ function createServer(config, store, getGuild) {
 				]),
 			}],
 		});
+		console.log(`[http] Posted /ahelprelay to channels.ahelps (${channel.id}) as ${msg.id}`);
 		if (q.get('ticketid')) {
 			ahelpMessages.set(q.get('ticketid'), msg.id);
 		}
@@ -208,6 +209,9 @@ function createServer(config, store, getGuild) {
 	function relayChannel(name) {
 		const id = config.channels?.[name];
 		if (!id) {
+			if (name === 'ahelps' || name === 'roundStart') {
+				console.log(`[http] Skipped Discord relay because channels.${name} is unset`);
+			}
 			return null;
 		}
 		const guild = getGuild();
@@ -247,7 +251,10 @@ function createServer(config, store, getGuild) {
 			payload.content = mentionRoleIds.map((id) => `<@&${id}>`).join(' ');
 			payload.allowedMentions = { roles: mentionRoleIds };
 		}
-		await channel.send(payload);
+		const message = await channel.send(payload);
+		if (name === 'roundStart') {
+			console.log(`[http] Posted round announcement to channels.roundStart (${channel.id}) as ${message.id}`);
+		}
 	}
 
 	function embedFields(fields) {

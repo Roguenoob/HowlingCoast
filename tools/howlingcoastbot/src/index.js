@@ -12,7 +12,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-	Client, Events, GatewayIntentBits, REST, Routes, SlashCommandBuilder, PermissionFlagsBits, MessageFlags,
+	Client, Events, GatewayIntentBits, REST, RESTJSONErrorCodes, Routes, SlashCommandBuilder,
+	PermissionFlagsBits, MessageFlags,
 } = require('discord.js');
 const { sendTopic } = require('./byond');
 const { LinkStore } = require('./store');
@@ -63,8 +64,24 @@ client.on(Events.ClientReady, () => {
 	registerCommands().catch((err) => console.error('[discord] command registration failed:', err));
 });
 
-client.on('guildMemberRemove', async (member) => {
-	if (!config.presence.kickOnLeave) {
+async function fetchGuildMember(guild, discordId) {
+	try {
+		return await guild.members.fetch({ user: discordId, force: true });
+	} catch (err) {
+		if (err.code === RESTJSONErrorCodes.UnknownMember) {
+			return null;
+		}
+		console.error(`[presence] Could not check membership for Discord user ${discordId}:`, err);
+		return undefined;
+	}
+}
+
+client.on(Events.GuildMemberRemove, async (member) => {
+	if (!config.presence.kickOnLeave || member.guild.id !== config.discord.guildId
+		|| !member.guild.available || !store.ckeysFor(member.id).length) {
+		return;
+	}
+	if (await fetchGuildMember(member.guild, member.id) !== null) {
 		return;
 	}
 	for (const ckey of store.ckeysFor(member.id)) {
@@ -73,26 +90,27 @@ client.on('guildMemberRemove', async (member) => {
 });
 
 if (config.presence.kickMissingSweep || config.presence.kickOfflineSweep) {
+	let sweepRunning = false;
 	setInterval(async () => {
 		const g = guild();
-		if (!g) {
+		if (sweepRunning || !client.isReady() || !g?.available) {
 			return;
 		}
-		for (const [ckey, discordId] of store.byCkey) {
-			const member = g.members.cache.get(discordId);
-			if (!member) {
-				// left the discord (event missed while the bot was down, etc.)
-				if (config.presence.kickMissingSweep) {
-					await kickForLeaving(ckey, 'not in the discord').catch(() => {});
+		sweepRunning = true;
+		try {
+			for (const [ckey, discordId] of store.byCkey) {
+				const member = g.members.cache.get(discordId) ?? await fetchGuildMember(g, discordId);
+				if (store.discordId(ckey) !== discordId) {
+					continue;
 				}
-				continue;
+				if (config.presence.kickMissingSweep && member === null) {
+					await kickForLeaving(ckey, 'not in the discord').catch((err) => console.error('[presence]', err));
+				} else if (config.presence.kickOfflineSweep && member?.presence?.status === 'offline') {
+					await kickForLeaving(ckey, 'offline presence').catch((err) => console.error('[presence]', err));
+				}
 			}
-			// still in the guild: only kicked when explicitly opted into
-			// offline-presence enforcement (needs GuildPresences to be reliable)
-			const status = member.presence?.status || 'offline';
-			if (config.presence.kickOfflineSweep && status === 'offline') {
-				await kickForLeaving(ckey, 'offline presence').catch(() => {});
-			}
+		} finally {
+			sweepRunning = false;
 		}
 	}, Math.max(1, config.presence.sweepIntervalMinutes || 5) * 60 * 1000);
 }
@@ -258,4 +276,5 @@ client.login(config.discord.token);
 const httpServer = createServer(config, store, guild);
 httpServer.listen(config.http.port, config.http.host, () => {
 	console.log(`[http] HowlingCoastBot endpoint listening on ${config.http.host}:${config.http.port}`);
+	console.log(`[http] Relay config ${path.resolve(configPath)}, guild ${config.discord.guildId}, ahelps ${config.channels?.ahelps || 'disabled'}, roundStart ${config.channels?.roundStart || 'disabled'}`);
 });

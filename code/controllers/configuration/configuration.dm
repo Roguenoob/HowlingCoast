@@ -49,6 +49,10 @@
 				break
 	if (fexists("[directory]/dev_overrides.txt"))
 		LoadEntries("dev_overrides.txt")
+	if(CONFIG_GET(flag/amia_enabled))
+		log_config("AMIA relays enabled. Destination: [amia_constring()]")
+	else
+		log_config("AMIA relays disabled. AMIA_ENABLED is not set.")
 	loadmaplist(CONFIG_MAPS_FILE)
 	LoadMOTD()
 	LoadPolicy()
