@@ -153,7 +153,7 @@ function createServer(config, store, getGuild) {
 	const ahelpMessages = new Map(); // ticketid -> discord message id
 
 	async function relayAhelp(q) {
-		const channel = channelFor('ahelps');
+		const channel = getAhelpChannel();
 		if (!channel) {
 			return;
 		}
@@ -167,13 +167,13 @@ function createServer(config, store, getGuild) {
 			embeds: [{
 				title: `Adminhelp #${q.get('ticketid')}`,
 				color: 0xd0342c,
-				fields: [
+				description: q.get('msg')?.slice(0, 4096),
+				fields: embedFields([
 					['Round', q.get('roundid')],
 					['Round time', q.get('roundtime')],
 					['Player', q.get('ckey')],
-					['Message', q.get('msg')],
 					['Admins online', admins || 'none'],
-				],
+				]),
 			}],
 		});
 		if (q.get('ticketid')) {
@@ -182,7 +182,7 @@ function createServer(config, store, getGuild) {
 	}
 
 	async function announceHandled(q) {
-		const channel = channelFor('ahelps');
+		const channel = getAhelpChannel();
 		if (!channel) {
 			return;
 		}
@@ -198,6 +198,17 @@ function createServer(config, store, getGuild) {
 			}
 		}
 		await channel.send(text);
+	}
+
+	function getAhelpChannel() {
+		if (!config.channels?.ahelps) {
+			return null;
+		}
+		const channel = channelFor('ahelps');
+		if (typeof channel?.send !== 'function') {
+			throw new Error('The configured channels.ahelps channel is unavailable or cannot receive messages');
+		}
+		return channel;
 	}
 
 	function channelFor(name) {
@@ -225,9 +236,7 @@ function createServer(config, store, getGuild) {
 			embeds: [{
 				title,
 				color: 0x8f5b2a,
-				fields: fields
-					.filter(([, value]) => value !== undefined && value !== null && value !== '')
-					.map(([name_, value]) => ({ name: name_, value: String(value).slice(0, 1024) || '\u200b' })),
+				fields: embedFields(fields),
 			}],
 		};
 		if (mentionRoleIds.length) {
@@ -235,6 +244,12 @@ function createServer(config, store, getGuild) {
 			payload.allowedMentions = { roles: mentionRoleIds };
 		}
 		await channel.send(payload);
+	}
+
+	function embedFields(fields) {
+		return fields
+			.filter(([, value]) => value !== undefined && value !== null && value !== '')
+			.map(([name, value]) => ({ name, value: String(value).slice(0, 1024) || '\u200b' }));
 	}
 
 	function json(res, status, body) {

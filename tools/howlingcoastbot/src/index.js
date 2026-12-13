@@ -217,10 +217,13 @@ client.on('interactionCreate', async (interaction) => {
 				await reply(interaction, `**Admin note**\n${response ?? 'The game server returned no result.'}`);
 				return;
 			}
-			case 'manifest':
+			case 'manifest': {
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await reply(interaction, `**Crew manifest**\n${(await topic('fetchmanifest=1'))?.trim() || 'The game server returned no manifest.'}`);
+				const manifest = (await topic('fetchmanifest=1'))?.trim();
+				const content = manifest?.replace(/\t(?=\*\*Storyteller:\*\*)/, '\n');
+				await reply(interaction, `**Crew manifest**\n${content || 'The game server returned no manifest.'}`);
 				return;
+			}
 			case 'players':
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 				await reply(interaction, formatPlayers(await topic('fetchplayers=1')));
