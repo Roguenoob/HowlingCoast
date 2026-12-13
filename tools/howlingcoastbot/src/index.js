@@ -58,7 +58,7 @@ async function kickForLeaving(ckey, reason) {
 
 client.on('ready', () => {
 	console.log(`[discord] logged in as ${client.user.tag}`);
-	client.user.setActivity('the Ochre Valley border');
+	client.user.setActivity('the Howling Coast');
 	registerCommands().catch((err) => console.error('[discord] command registration failed:', err));
 });
 

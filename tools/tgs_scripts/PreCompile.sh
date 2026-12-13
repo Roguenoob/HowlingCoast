@@ -15,15 +15,15 @@ cd "$original_dir"
 
 # update rust-g
 if [ ! -d "rust-g" ]; then
-	echo "Cloning rust-g..."
-	git clone https://github.com/tgstation/rust-g
-	cd rust-g
-	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
+        echo "Cloning rust-g..."
+        git clone https://github.com/tgstation/rust-g
+        cd rust-g
+        ~/.cargo/bin/rustup target add i686-unknown-linux-gnu
 else
-	echo "Fetching rust-g..."
-	cd rust-g
-	git fetch
-	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
+        echo "Fetching rust-g..."
+        cd rust-g
+        git fetch
+        ~/.cargo/bin/rustup target add i686-unknown-linux-gnu
 fi
 
 echo "Deploying rust-g..."
@@ -39,13 +39,11 @@ env TG_BOOTSTRAP_CACHE="$original_dir" TG_BOOTSTRAP_NODE_LINUX=1 CBT_BUILD_MODE=
 
 # install HowlingCoastBot (discord bot) dependencies
 # non-fatal: the bot is optional and the server runs fine without it
-if [ -f "$original_dir/tools/howlingcoastbot/package.json" ]; then
-	if command -v npm > /dev/null 2>&1; then
-		echo "Installing HowlingCoastBot dependencies..."
-		cd "$original_dir/tools/howlingcoastbot"
-		npm install --omit=dev || echo "WARNING: HowlingCoastBot dependency install failed, the bot will not launch."
-		cd "$original_dir"
-	else
-		echo "WARNING: npm is not installed, HowlingCoastBot dependencies were not installed."
-	fi
+if [ -f "tools/howlingcoastbot/package.json" ]; then
+        echo "Installing HowlingCoastBot dependencies..."
+        cd "tools/howlingcoastbot"
+        env ../../tools/bootstrap/javascript.sh install --production && env ../../tools/bootstrap/javascript.sh build src/index.js --target=bun --outfile "$original_dir/../GameStaticFiles/howlingcoastbot.js" || echo "WARNING: HowlingCoastBot dependency install failed, the bot will not launch."
+        cd "$original_dir"
+else
+        echo "WARNING: bun is not installed, HowlingCoastBot dependencies were not installed."
 fi
