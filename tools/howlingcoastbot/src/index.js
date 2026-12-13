@@ -13,13 +13,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
 	Client, Events, GatewayIntentBits, REST, Routes, SlashCommandBuilder,
-	PermissionFlagsBits, MessageFlags,
+	PermissionFlagsBits, MessageFlags, escapeMarkdown,
 } = require('discord.js');
 const { sendTopic } = require('./byond');
 const { LinkStore } = require('./store');
 const { createLinkUpdater } = require('./whitelistRole');
 const { fetchGuildMember } = require('./membership');
-const { createServer } = require('./server');
+const { createServer, relayChannel } = require('./server');
 const { formatGameStatus, formatPlayers, formatAdmins } = require('./topicReplies');
 
 // Repo root: src/ -> howlingcoastbot/ -> tools/ -> <root>
@@ -134,6 +134,22 @@ function linkedCkey(interaction) {
 	return ckey;
 }
 
+async function postLinkAudit(action, actorId, targetId, ckey) {
+	if (!config.channels?.ahelps) {
+		return;
+	}
+	try {
+		const channel = relayChannel(config, guild, 'ahelps');
+		const direction = action === 'linked' ? 'to' : 'from';
+		await channel.send({
+			content: `<@${actorId}> ${action} <@${targetId}> ${direction} ckey ${escapeMarkdown(ckey)}.`,
+			allowedMentions: { parse: [] },
+		});
+	} catch (err) {
+		console.error(`[links] Could not post ${action} audit to channels.ahelps:`, err);
+	}
+}
+
 async function reply(interaction, text) {
 	try {
 		const content = text.length > 1900 ? `${text.slice(0, 1898).trimEnd()}…` : text;
@@ -210,12 +226,17 @@ client.on(Events.InteractionCreate, async (interaction) => {
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 				await updateLink(ckey, user.id);
 				await reply(interaction, `Linked \`${ckey}\` to ${user}. They can now pass the ${'`CheckWL`'} allowlist.`);
+				await postLinkAudit('linked', interaction.user.id, user.id, ckey);
 				return;
 			}
 			case 'unlink': {
 				const ckey = options.getString('ckey').toLowerCase();
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await reply(interaction, (await updateLink(ckey)) ? `Unlinked \`${ckey}\`.` : `\`${ckey}\` was not linked.`);
+				const targetId = await updateLink(ckey);
+				await reply(interaction, targetId ? `Unlinked \`${ckey}\`.` : `\`${ckey}\` was not linked.`);
+				if (targetId) {
+					await postLinkAudit('unlinked', interaction.user.id, targetId, ckey);
+				}
 				return;
 			}
 			case 'links': {
