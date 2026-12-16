@@ -4,15 +4,18 @@ const { fetchGuildMember } = require('./membership');
 
 function createLinkUpdater(store, getGuild, roleId) {
 	let pending = Promise.resolve();
-	return (ckey, discordId = null) => {
-		const update = pending.then(() => updateLink(store, getGuild, roleId, ckey, discordId));
+	return (ckey, discordId = null, { allowReassign = true } = {}) => {
+		const update = pending.then(() => updateLink(store, getGuild, roleId, ckey, discordId, allowReassign));
 		pending = update.catch(() => {});
 		return update;
 	};
 }
 
-async function updateLink(store, getGuild, roleId, ckey, discordId) {
+async function updateLink(store, getGuild, roleId, ckey, discordId, allowReassign) {
 	const previousId = store.discordId(ckey);
+	if (!allowReassign && previousId && previousId !== discordId) {
+		throw new Error('That ckey is already linked to another Discord user. Open a ticket for help.');
+	}
 	if (!discordId && !previousId) {
 		return null;
 	}

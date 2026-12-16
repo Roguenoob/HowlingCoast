@@ -209,7 +209,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 			return;
 		}
 		const { commandName, options } = interaction;
-		const adminOnly = ['link', 'unlink', 'donator', 'kick', 'note', 'manifest', 'players', 'namecheck', 'adminwho'].includes(commandName);
+		const adminOnly = ['unlink', 'donator', 'kick', 'note', 'manifest', 'players', 'namecheck', 'adminwho'].includes(commandName);
 		if (adminOnly && !isAdmin(interaction)) {
 			await reply(interaction, 'You need an admin role for that.');
 			return;
@@ -217,14 +217,19 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 		switch (commandName) {
 			case 'link': {
-				if (!isAdmin(interaction) && !config.allowSelfLink) {
+				const admin = isAdmin(interaction);
+				if (!admin && !config.allowSelfLink) {
 					await reply(interaction, 'Self-linking is disabled; open a ticket instead.');
 					return;
 				}
 				const ckey = options.getString('ckey').toLowerCase();
 				const user = options.getUser('user') || interaction.user;
+				if (!admin && user.id !== interaction.user.id) {
+					await reply(interaction, 'Only admins can link a ckey for another Discord user.');
+					return;
+				}
 				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-				await updateLink(ckey, user.id);
+				await updateLink(ckey, user.id, { allowReassign: admin });
 				await reply(interaction, `Linked \`${ckey}\` to ${user}. They can now pass the ${'`CheckWL`'} allowlist.`);
 				await postLinkAudit('linked', interaction.user.id, user.id, ckey);
 				return;
