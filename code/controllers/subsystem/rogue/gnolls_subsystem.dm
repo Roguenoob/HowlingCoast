@@ -15,7 +15,7 @@ SUBSYSTEM_DEF(gnoll_scaling)
 
 /datum/controller/subsystem/gnoll_scaling/proc/unlock_gnoll_scaling()
 	var/players_amt = get_active_player_count(alive_check = 1, afk_check = 1, human_check = 1)
-	if(players_amt < 25)
+	if(players_amt < 1) //HC: Lazy way to unlock Gnolls
 		addtimer(CALLBACK(src, PROC_REF(unlock_gnoll_scaling)), 6000)
 		return
 
@@ -33,7 +33,7 @@ SUBSYSTEM_DEF(gnoll_scaling)
 	var/mode = get_gnoll_scaling()
 	var/target_slots = 1
 	if(!SSgamemode.allow_vote && !isnull(SSgamemode.admin_slots["Gnoll"]))
-		target_slots = max(0, SSgamemode.admin_slots["Gnoll"])
+		target_slots = max(2, SSgamemode.admin_slots["Gnoll"])
 	else
 		target_slots = gnoll_scaled_slots(mode)
 	desired_gnoll_slots = target_slots
