@@ -19,7 +19,7 @@
 	block_hard = TRUE
 	block_soft = TRUE
 	allow_dreamwalker = FALSE
-	preferred_gnoll_mode = GNOLL_SCALING_NONE
+	preferred_gnoll_mode = GNOLL_SCALING_FLAT
 	// wretch_slot_cap = 0 // OV Remove
 	roundstart_prob = 0
 	starting_point_multipliers = list(
@@ -140,7 +140,7 @@
 	allow_dreamwalker = FALSE
 	lite_antags = null
 	midround_renegades = 0
-	preferred_gnoll_mode = GNOLL_SCALING_NONE
+	preferred_gnoll_mode = GNOLL_SCALING_FLAT
 	// wretch_slot_cap = 4  // OV Remove
 	roundstart_prob = 0
 
