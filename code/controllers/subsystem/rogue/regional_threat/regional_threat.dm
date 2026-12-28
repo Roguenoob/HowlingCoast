@@ -67,7 +67,7 @@ SUBSYSTEM_DEF(regionthreat)
 			),
 			_tp_budget_multiplier = 1.5,
 			_delivery_reward_multiplier = 1.5,
-			_payout_multiplier = 1.1, // Close by, so it is pretty convenient
+			_payout_multiplier = 1.3, // Close by, so it is pretty convenient HC: Yeah but its dangerous as hell, let the people have their money
 			_kill_target_floor = 8,
 			_notorious_target = 1,
 		),
@@ -119,7 +119,7 @@ SUBSYSTEM_DEF(regionthreat)
 			),
 			_tp_budget_multiplier = 1.5,
 			_delivery_reward_multiplier = 2.0,
-			_payout_multiplier = 1.35,
+			_payout_multiplier = 1.4,
 			_kill_target_floor = 8,
 			_notorious_target = 1,
 			_blockade_travel_fee = BLOCKADE_TRAVEL_FEE_MOUNTAIN
@@ -142,7 +142,7 @@ SUBSYSTEM_DEF(regionthreat)
 			),
 			_tp_budget_multiplier = 1.5,
 			_delivery_reward_multiplier = 2.0,
-			_payout_multiplier = 1.2,
+			_payout_multiplier = 1.5,
 			_kill_target_floor = 6,
 			_notorious_target = 1,
 			_blockade_travel_fee = BLOCKADE_TRAVEL_FEE_MOUNTAIN

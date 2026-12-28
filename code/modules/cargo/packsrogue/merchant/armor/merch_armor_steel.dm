@@ -291,3 +291,7 @@
 /datum/supply_pack/rogue/armor_steel/refitkit_slimarmor_steel
 	name = "Refitter's Kit, Slim Plated Armor"
 	contains = list(/obj/item/enchantingkit/craftable_armorkit_slimmedsteel)
+
+/datum/supply_pack/rogue/armor_steel/refitkit_slimarmor_steel
+	name = "Helmet, Vulfskull"
+	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/volfplate)
