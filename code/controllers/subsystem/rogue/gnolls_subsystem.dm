@@ -4,7 +4,7 @@ SUBSYSTEM_DEF(gnoll_scaling)
 
 	var/gnoll_scaling_mode = 0
 	var/gnoll_playercount_lock = TRUE
-	var/desired_gnoll_slots = 1
+	var/desired_gnoll_slots = 2
 
 /datum/controller/subsystem/gnoll_scaling/proc/get_storyteller_for_gnoll_scaling()
 	if(ispath(SSgamemode.roundstart_storyteller, /datum/storyteller))
@@ -31,9 +31,9 @@ SUBSYSTEM_DEF(gnoll_scaling)
 		return
 
 	var/mode = get_gnoll_scaling()
-	var/target_slots = 1
+	var/target_slots = 2
 	if(!SSgamemode.allow_vote && !isnull(SSgamemode.admin_slots["Gnoll"]))
-		target_slots = max(2, SSgamemode.admin_slots["Gnoll"])
+		target_slots = max(2, SSgamemode.admin_slots["Gnoll"]) //HC change
 	else
 		target_slots = gnoll_scaled_slots(mode)
 	desired_gnoll_slots = target_slots
