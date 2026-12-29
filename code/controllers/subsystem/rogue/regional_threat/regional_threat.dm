@@ -119,7 +119,7 @@ SUBSYSTEM_DEF(regionthreat)
 			),
 			_tp_budget_multiplier = 1.5,
 			_delivery_reward_multiplier = 2.0,
-			_payout_multiplier = 1.4,
+			_payout_multiplier = 1.4, //HC Ballance
 			_kill_target_floor = 8,
 			_notorious_target = 1,
 			_blockade_travel_fee = BLOCKADE_TRAVEL_FEE_MOUNTAIN
@@ -142,7 +142,7 @@ SUBSYSTEM_DEF(regionthreat)
 			),
 			_tp_budget_multiplier = 1.5,
 			_delivery_reward_multiplier = 2.0,
-			_payout_multiplier = 1.5,
+			_payout_multiplier = 1.5, //HC Ballance
 			_kill_target_floor = 6,
 			_notorious_target = 1,
 			_blockade_travel_fee = BLOCKADE_TRAVEL_FEE_MOUNTAIN
