@@ -294,4 +294,5 @@
 
 /datum/supply_pack/rogue/armor_steel/refitkit_slimarmor_steel
 	name = "Helmet, Vulfskull"
+	cost = 90//Pricing Engine fucking BLEW UP
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/volfplate)

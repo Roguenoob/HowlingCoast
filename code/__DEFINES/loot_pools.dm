@@ -7,6 +7,7 @@
 // ---- Area Loot Budgets ----
 // Total mammon value of loot that can spawn per area. Spawners compete for budget.
 // When budget runs out, remaining spawners get junk instead of real loot.
+// HC CHANGE START
 #define LOOT_BUDGET_CAVE_DEFAULT		800
 #define LOOT_BUDGET_GETHSMANE			700
 #define LOOT_BUDGET_GETHSMANE_INNER		1300
@@ -44,6 +45,7 @@
 #define LOOT_BUDGET_SKELETONFORT		1400
 #define LOOT_BUDGET_MENAGERIE			1850
 #define LOOT_BUDGET_MENAGERIE_DEEP		2550
+// HC CHANGE END
 
 //PILGRIM
 #define LOOT_BUDGET_GRIMBOG_SOUTH		400
@@ -70,8 +72,8 @@
 // General spawners are heavily diluted (mostly junk), so their expected value is low.
 
 // General tier spawners - diluted pools, low expected value per roll
-#define LOOT_VALUE_GENERAL_LOW			12
-#define LOOT_VALUE_GENERAL_MID			20
+#define LOOT_VALUE_GENERAL_LOW			4
+#define LOOT_VALUE_GENERAL_MID			20 // HC Change
 #define LOOT_VALUE_GENERAL_HI			25
 
 // Dungeon themed spawners - focused category pools
