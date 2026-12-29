@@ -133,7 +133,7 @@
 /datum/loadout_item/donator/universal/highheelshoes_silver
 	name = "Gift - High-Heeled Shoes, Silver"
 	path = /obj/item/clothing/shoes/roguetown/simpleshoes/heels/donator_silver
- 	sort_category = "Misc"
+	sort_category = "Misc"
 
 /datum/loadout_item/donator/universal/elegant_armory
 	name = "Gift - Kit, Elegant Armory"
