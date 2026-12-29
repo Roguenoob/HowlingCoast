@@ -9,6 +9,7 @@
 
 	reset_stats = TRUE
 	subclass_stats = list(
+		STATKEY_STR = 3, //HC edit
 		STATKEY_WIL = 5,
 		STATKEY_CON = 5,
 		STATKEY_SPD = 2,
