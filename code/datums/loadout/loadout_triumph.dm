@@ -798,3 +798,22 @@
 	path = /obj/item/storage/belt/rogue/leather/sash
 	triumph_cost = 3
 	sort_category = "Triumphs"
+
+// HC Additons Start
+/datum/loadout_item/SmallTentKit
+	name = "Small Tent Kit"
+	path = /obj/item/tent_kit
+	triumph_cost = 3
+	sort_category = "Triumphs"
+
+/datum/loadout_item/Gerkit
+	name = "Ger Tent Kit"
+	path = /obj/item/tent_kit/ger
+	triumph_cost = 5
+	sort_category = "Triumphs"
+
+/datum/loadout_item/Yurtkit
+	name = "Yurt Tent Kit"
+	path = /obj/item/tent_kit/yurt
+	triumph_cost = 10
+	sort_category = "Triumphs"

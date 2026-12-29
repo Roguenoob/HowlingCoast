@@ -171,3 +171,13 @@
 		/obj/item/grown/log/tree/stick = 2,
 	)
 	craftdiff = 2
+
+//HC add
+/datum/crafting_recipe/roguetown/leather/container/beltpack
+	name = "Beltpack"
+	result = list(/obj/item/storage/backpack/rogue/satchel/beltpack)
+	reqs = list(
+		/obj/item/natural/hide/cured = 4,
+		/obj/item/rope = 1,
+	)
+	craftdiff = 4
