@@ -8,6 +8,7 @@
 	traits_applied = list(TRAIT_HEAVYARMOR, TRAIT_UNCONVERTIBLE, TRAIT_HALLOWED)
 	reset_stats = TRUE
 	subclass_stats = list(
+		STATKEY_STR = 3, //HC edit
 		STATKEY_CON = 3,
 		STATKEY_WIL = 2,
 		STATKEY_SPD = 2,
