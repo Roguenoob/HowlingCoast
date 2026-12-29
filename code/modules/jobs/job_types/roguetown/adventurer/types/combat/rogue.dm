@@ -278,15 +278,15 @@
 		H.set_blindness(0)
 		switch(gun_choice)
 			if("Parrying Dagger")
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
 				beltl = /obj/item/rogueweapon/scabbard/sheath
 				r_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/parrying
 			if("Pistol and Shot")
-				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
 				beltl = /obj/item/quiver/bulletpouch/powderkit/iron
 				r_hand = /obj/item/gun/ballistic/revolver/grenadelauncher/arquebus/pistol
 			if("Blunderbuss and Scattershot")
-				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
 				beltl = /obj/item/quiver/bulletpouch/powderkit/bronzescatter
 				r_hand = /obj/item/gun/ballistic/revolver/grenadelauncher/arquebus/blunderbuss
 	//OV edit end
