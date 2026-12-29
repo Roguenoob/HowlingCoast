@@ -67,7 +67,7 @@
 
 #define TOWNER_MAX_ACTIVE_POSTINGS 5
 
-#define TOWNER_REWARD_MULT 1
+#define TOWNER_REWARD_MULT 1 //HC Econ changes
 #define TOWNER_REWARD_BASE 25
 #define TOWNER_REWARD_CAP_MEDIUM 260
 #define TOWNER_REWARD_CAP_HARD 450
@@ -110,12 +110,12 @@
 // Multipliers applied to the base TP for kill request rewards
 #define QUEST_KILL_THREAT_MULT 1
 // Bounty's main target is further multiplied
-#define QUEST_BOUNTY_THREAT_MULT 1.2
+#define QUEST_BOUNTY_THREAT_MULT 1.2 //HC Econ changes
 // 2x the threat point value is ideal
 #define QUEST_NOTORIOUS_BOUNTY_THREAT_MULT 2
 
 #define QUEST_VETERAN_THREAT_MULT 1.5
-#define QUEST_VETERAN_THREAT_REWARD_MULT 1 // Slightly less efficiency
+#define QUEST_VETERAN_THREAT_REWARD_MULT 1  //HC Econ changes
 #define QUEST_VETERAN_ELITE_BIAS 1
 #define QUEST_VETERAN_RANGED_WEIGHT_MULT 2
 
@@ -193,12 +193,12 @@
 
 #define QUEST_MERC_LEDGER_POP_THRESHOLD 30
 #define QUEST_SOLO_SIGN_COOLDOWN (30 MINUTES)
-#define QUEST_INCURSION_FELLOWSHIP_REQUIREMENT 2
-#define QUEST_INCURSION_INTERMISSION (3 MINUTES)
+#define QUEST_INCURSION_FELLOWSHIP_REQUIREMENT 2 //HC Econ changes
+#define QUEST_INCURSION_INTERMISSION (3 MINUTES)  //HC Econ changes
 #define QUEST_INCURSION_INTERMISSION_WARN (30 SECONDS)
 
 // Townie cannot sign contract within the first hour
-#define CONTRACT_TOWNIE_GATE_TIME (5 MINUTES)
+#define CONTRACT_TOWNIE_GATE_TIME (5 MINUTES)  //HC Econ changes
 
 #define QUEST_KILL_FRACTION 0.20
 #define QUEST_KILL_CEILING_OFFSET 6
