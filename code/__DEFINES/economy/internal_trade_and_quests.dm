@@ -101,13 +101,13 @@
 #define NOBLE_RANK_GENTRY 1
 #define NOBLE_RANK_PEER 2
 #define NOBLE_RANK_ROYAL 3
-#define ESTATE_COIN_GENTRY 30
-#define ESTATE_COIN_PEER 40
-#define ESTATE_COIN_ROYAL 50
-#define ESTATE_PARCELS_GENTRY 2
+#define ESTATE_COIN_GENTRY 20 //HC change
+#define ESTATE_COIN_PEER 30
+#define ESTATE_COIN_ROYAL 40
+#define ESTATE_PARCELS_GENTRY 1
 #define ESTATE_PARCELS_PEER 2
 #define ESTATE_PARCELS_ROYAL 3
-#define ESTATE_PARCEL_VALUE 20
+#define ESTATE_PARCEL_VALUE 20 //HC change
 #define ESTATE_GOOD_REGULAR 3
 #define ESTATE_GOOD_OCCASIONAL 1
 #define ESTATE_GIFT_INTERVAL 3
@@ -226,10 +226,10 @@
 
 // Fraction of any Crown's Purse credit skimmed to pay down banditry debt while it's outstanding.
 // Was 1.0 (100%), which made the purse unable to visibly recover until debt cleared.
-#define BANDITRY_DEBT_SKIM_RATE 0.25
+#define BANDITRY_DEBT_SKIM_RATE 0.25 //HC change
 
 
-#define BLOCKADE_ROUNDSTART_COUNT_MIN 0
+#define BLOCKADE_ROUNDSTART_COUNT_MIN 0 //HC change
 #define BLOCKADE_ROUNDSTART_COUNT_MAX 3
 #define BLOCKADE_RECLEAR_COOLDOWN 1
 #define BLOCKADE_SCROLL_REWARD 715

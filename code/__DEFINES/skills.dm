@@ -10,7 +10,7 @@
 
 // Per-level speed divisor for skill-timed actions: +50% speed per level, except -25% at no skill.
 // Cooking divides its cook time by this, fishing use the inverse.
-#define SKILL_SPEED_DIVISOR_NONE 0.90
+#define SKILL_SPEED_DIVISOR_NONE 0.90 //HC Change
 #define SKILL_SPEED_DIVISOR_NOVICE 1
 #define SKILL_SPEED_DIVISOR_APPRENTICE 1.5
 #define SKILL_SPEED_DIVISOR_JOURNEYMAN 2
