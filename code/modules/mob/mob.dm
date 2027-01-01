@@ -1036,7 +1036,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/proc/get_mob_buckling_height(mob/seat)
 	if(isliving(seat))
 		var/mob/living/L = seat
-		if(L.mob_size <= MOB_SMALL) //being on top of a small mob doesn't put you very high.
+		if(L.mob_size <= MOB_SIZE_SMALL) //being on top of a small mob doesn't put you very high.
 			return 0
 	return 9
 
@@ -1066,6 +1066,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 	. = stat
 	stat = new_stat
 	SEND_SIGNAL(src, COMSIG_MOB_STATCHANGE, new_stat, .)
+	if(stat > SOFT_CRIT)
+		update_sneak_invis()
 
 /**
  * Check if the other mob has any factions the same as us
@@ -1483,3 +1485,12 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 /mob/proc/check_equipment_mood_penalty()
 	return
+
+///Get the underworld spirit associated with this mob (from the mind)
+/mob/proc/get_spirit()
+	var/mind_key = key || mind?.key
+	if(!mind_key)
+		return
+	for(var/mob/dead/observer/spirit in GLOB.observer_list)
+		if((ckey(spirit.key) == ckey(mind_key)) || (ckey(spirit.mind?.key) == ckey(mind_key)))
+			return spirit

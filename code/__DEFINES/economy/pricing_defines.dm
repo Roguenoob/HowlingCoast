@@ -119,6 +119,7 @@
 #define NAVIGATOR_BUCKET_INSTRUMENTS "Instruments"
 #define NAVIGATOR_BUCKET_SEAFOOD "Seafood"
 #define NAVIGATOR_BUCKET_POTIONS_REAGENTS "Potions & Reagents"
+#define NAVIGATOR_BUCKET_MOUNTS "Mounts"
 #define NAVIGATOR_BUCKET_MISCELLANEOUS "Miscellaneous"
 
 #define NAVIGATOR_BUCKET_REFUSED_FOOD "refused_food"
@@ -141,6 +142,7 @@
 #define NAVIGATOR_BUCKET_POOL_INSTRUMENTS 400 //HC Econ changes
 #define NAVIGATOR_BUCKET_POOL_SEAFOOD 1400 //HC Econ changes
 #define NAVIGATOR_BUCKET_POOL_POTIONS_REAGENTS 1600 //HC Econ changes
+#define NAVIGATOR_BUCKET_POOL_MOUNTS 1600 // HC Econ changes
 #define NAVIGATOR_BUCKET_POOL_MISCELLANEOUS 1000 //HC Econ changes
 
 #define NAVIGATOR_REFUSAL_MSG_FOOD "The market does not accept foodstuffs - sell to docked ships' victuallers."

@@ -48,7 +48,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		apply_lastlegs_trait(character, player, MERCILESS_ROUND)
 	if(player.prefs.qsr_pref)
 		apply_qsr_trait(character, player)
-	character.mind.triumph_discount_remaining = is_donator(player.ckey) ? 3 : 0 // donators get first 3 triumph points free, spent on retrieval
+	character.mind.triumph_discount_remaining = donator_triumph_discount(get_donator_tier(player.ckey))
 	for(var/item_name in player.prefs.gear_list)
 		var/datum/loadout_item/LI = GLOB.loadout_items_by_name[item_name]
 		if(!LI)
@@ -129,7 +129,6 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		if((language_type && language_type != "None"))
 			character.grant_language(language_type)
 		if(origin_type.job_origin == TRUE)
-			apply_virtue(character, origin_type, VIRTUE_SOURCE_JOB)
 			player.prefs.virtue_origin = origin_type.last_origin
 		else
 			if(origin_check(origin_type, species))
@@ -246,8 +245,10 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 				return FALSE
 			if(prefs.statpack.virtuous && prefs.virtuetwo && (prefs.virtuetwo.type in quirk.restricted_virtues))
 				return FALSE
+			if(prefs.extravirtue && (prefs.extravirtue.type in quirk.restricted_virtues)) //OV add - extra virtue check
+				return FALSE
 		if(LAZYLEN(quirk.allowed_species) && !(prefs.pref_species.type in quirk.allowed_species))
-			if(LAZYLEN(quirk.allowed_virtues) && ((prefs.virtue.type in quirk.allowed_virtues) || (prefs.statpack.virtuous && (prefs.virtuetwo.type in quirk.allowed_virtues))))
+			if(LAZYLEN(quirk.allowed_virtues) && ((prefs.virtue.type in quirk.allowed_virtues) || (prefs.extravirtue.type in quirk.allowed_virtues) || (prefs.statpack.virtuous && (prefs.virtuetwo.type in quirk.allowed_virtues)))) // OV edit - we go pain peko at having to account for extra virtue
 				return TRUE
 			if(LAZYLEN(quirk.allowed_quirks) && ((prefs.quirklesser.type in quirk.allowed_quirks) || ((get_quirk_slots(prefs) == 2) && (prefs.quirkgreater.type in quirk.allowed_quirks))))
 				return TRUE

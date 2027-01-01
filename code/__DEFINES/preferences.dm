@@ -18,7 +18,8 @@
 
 #define TOGGLE_FULLSCREEN		(1<<20)
 #define SCHIZO_VOICE			(1<<21)
-#define ROLEPLAY_ADS			(1<<22) //OV ADD - Roleplay Add Maint
+#define DONATOR_BADGE_HIDDEN	(1<<22)
+#define ROLEPLAY_ADS			(1<<23) //OV ADD - Roleplay Add Maint
 
 #define TOGGLES_DEFAULT (SOUND_ADMINHELP|SOUND_MIDI|SOUND_AMBIENCE|SOUND_LOBBY|SOUND_INSTRUMENTS|SOUND_PRAYERS|TOGGLE_FULLSCREEN|ROLEPLAY_ADS) //OV Edit: Roleplay Ads On by Default
 
@@ -108,8 +109,8 @@
 
 GLOBAL_LIST_INIT(pronouns_list, list(HE_HIM, SHE_HER, THEY_THEM, IT_ITS))
 
-#define TITLES_M	"Lord / Ser"
-#define TITLES_F	"Lady / Dame"
+#define TITLES_M	"Lord / Ser / Brother / Father"
+#define TITLES_F	"Lady / Dame / Sister / Mother"
 #define TITLES_N	"Non-Binary" //OV Add: Gender Neutral Revamp
 
 GLOBAL_LIST_INIT(titles_list, list(TITLES_M, TITLES_F,TITLES_N)) // INSTRUCTIONS FOR DOWNSTREAM: Edit this or sanitize_character will eat them //OV Edit: Gender Neutral Revamp

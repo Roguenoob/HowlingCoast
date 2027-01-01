@@ -293,7 +293,7 @@
 		visible_message("<span class='danger'>[src] throws [thrown_thing].</span>", \
 						"<span class='danger'>I toss [thrown_thing].</span>")
 		log_message("has thrown [thrown_thing]", LOG_ATTACK)
-		thrown_thing.safe_throw_at(target, thrown_range, thrown_speed, src, null, null, null, move_force)
+		thrown_thing.safe_throw_at(target, thrown_range, thrown_speed, src, spin = isitem(thrown_thing), force = move_force)
 		changeNext_move(CLICK_CD_MELEE)
 		if(!used_sound)
 			used_sound = pick(PUNCHWOOSH)
@@ -932,6 +932,11 @@
 		overlay_fullscreen("CMODE", /atom/movable/screen/fullscreen/crit/cmode)
 	else
 		clear_fullscreen("CMODE")
+
+	// OV Add Start: Vore
+	if(!surrounding_belly() && !previewing_belly) //VOREStation Add - Belly fullscreens safety
+		clear_fullscreen("belly")
+	// OV Add End
 
 	if(health <= crit_threshold || ((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)))
 		var/severity = 0

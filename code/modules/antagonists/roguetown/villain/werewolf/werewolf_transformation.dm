@@ -98,9 +98,7 @@
 	icon = null
 	var/oldinv = invisibility
 	invisibility = INVISIBILITY_MAXIMUM
-	cmode = FALSE
-	if(client)
-		SSdroning.play_area_sound(get_area(src), client)
+	set_cmode(FALSE)
 //	stop_cmusic()
 
 	fully_heal(FALSE)
@@ -118,7 +116,14 @@
 	W.regenerate_icons()
 	W.stored_mob = src
 	W.werewolf_headshot_link = src.werewolf_headshot_link // OV Added Line
-
+	if(src.werewolf_setdesc && src.werewolf_setdesc_cached)
+		W.ooc_notes = src.werewolf_setdesc //examine code is currently a bit silly and checks THIS for the "Examine closer" link
+		W.ooc_notes_cached = src.werewolf_setdesc_cached
+	else
+		W.ooc_notes = "A cursed beast courtesy of the mad god... "
+		W.ooc_notes_cached = W.ooc_notes
+	W.voice_type = src.voice_type
+	W.erpprefs_cached = src.erpprefs_cached //OV end
 	// Set the werewolf's name from the antagonist datum
 	var/datum/antagonist/werewolf/Were = mind.has_antag_datum(/datum/antagonist/werewolf/)
 	if(Were)
@@ -187,6 +192,20 @@
 	W.AddSpell(new /obj/effect/proc_holder/spell/targeted/woundlick)
 	W.mind.AddSpell(new /datum/action/cooldown/spell/repulse/werewolf)
 	invisibility = oldinv
+
+	//OV EDIT - Add genitals for ERP panel stuff, simply adds them to the list, intentionally does not move them over, purely for satisfying ERP
+	if(getorganslot(ORGAN_SLOT_TESTICLES))
+		W.internal_organs_slot[ORGAN_SLOT_TESTICLES] = getorganslot(ORGAN_SLOT_TESTICLES)
+	if(getorganslot(ORGAN_SLOT_BREASTS))
+		W.internal_organs_slot[ORGAN_SLOT_BREASTS] = getorganslot(ORGAN_SLOT_BREASTS)
+	if(getorganslot(ORGAN_SLOT_VAGINA))
+		W.internal_organs_slot[ORGAN_SLOT_VAGINA] = getorganslot(ORGAN_SLOT_VAGINA)
+	if(getorganslot(ORGAN_SLOT_PENIS))
+		W.internal_organs_slot[ORGAN_SLOT_PENIS] = getorganslot(ORGAN_SLOT_PENIS)
+
+	if(pronouns)
+		W.pronouns = pronouns
+	//OV EDIT END
 
 /mob/living/carbon/human/proc/werewolf_untransform(dead,gibbed)
 	if(!stored_mob)

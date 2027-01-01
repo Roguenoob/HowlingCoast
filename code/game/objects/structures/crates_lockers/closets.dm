@@ -23,7 +23,7 @@
 	var/allow_objects = FALSE
 	var/allow_dense = FALSE
 	var/dense_when_open = FALSE //if it's dense when open or not
-	var/max_mob_size = MOB_MEDIUM //Biggest mob_size accepted by the container //Caustic Edit - Changing this to fit with the Chomper's Naming Scheme
+	var/max_mob_size = MOB_SIZE_HUMAN //Biggest mob_size accepted by the container
 	var/mob_storage_capacity = 2 // how many human sized mob/living can fit together inside a closet.
 	var/storage_capacity = 30 //This is so that someone can't pack hundreds of items in a locker/crate then open it in a populated area to crash clients.
 	var/open_sound = 'sound/misc/cupboard_open.ogg'
@@ -169,13 +169,14 @@
 		if(AM != src && insert(AM) == -1) // limit reached
 			break
 
-/obj/structure/closet/proc/open(mob/living/user)
+/obj/structure/closet/proc/open(mob/living/user, silent = FALSE)
 	if(opened)
 		return
 	if(user)
 		if(!can_open(user))
 			return
-	playsound(loc, open_sound, open_sound_volume, FALSE, -3)
+	if(!silent)
+		playsound(loc, open_sound, open_sound_volume, FALSE, -3)
 	opened = TRUE
 	if(!dense_when_open)
 		density = FALSE
@@ -201,7 +202,7 @@
 		var/mob/living/L = AM
 		if(L.anchored || (L.buckled && L.buckled != src) || L.incorporeal_move || L.has_buckled_mobs())
 			return FALSE
-		if(L.mob_size > MOB_TINY) // Tiny mobs are treated as items.
+		if(L.mob_size > MOB_SIZE_TINY) // Tiny mobs are treated as items.
 			if(horizontal && L.density)
 				return FALSE
 			if(L.mob_size > max_mob_size)
@@ -230,14 +231,15 @@
 
 	return TRUE
 
-/obj/structure/closet/proc/close(mob/living/user)
+/obj/structure/closet/proc/close(mob/living/user, silent = FALSE)
 	if(!opened)
 		return FALSE
 	if(user)
 		if(!can_close(user))
 			return FALSE
 	take_contents()
-	playsound(loc, close_sound, close_sound_volume, FALSE, -3)
+	if(!silent)
+		playsound(loc, close_sound, close_sound_volume, FALSE, -3)
 //	climb_time = initial(climb_time)
 	opened = FALSE
 	density = TRUE

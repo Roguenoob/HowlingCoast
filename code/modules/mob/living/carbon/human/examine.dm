@@ -29,7 +29,7 @@
 	var/t_has = p_have()
 	var/t_is = p_are()
 	var/obscure_name = FALSE
-	var/race_name = "<a href='?src=[REF(src)];species_lore=1'><u>[dna.species.name]</u></A> "
+	var/race_name = "<a href='?src=[REF(src)];species_lore=1'><u>[dna.species.race_title || dna.species.name]</u></A> "
 	var/origin_name = "<a href='?src=[REF(src)];origin_lore=1'><u>[dna.species.origin]</u></A>"
 	var/datum/antagonist/maniac/maniac = user.mind?.has_antag_datum(/datum/antagonist/maniac) //obfusicate examining other races
 	var/datum/antagonist/zombie/zombie = user.mind?.has_antag_datum(/datum/antagonist/zombie) //obfusicate examining other races
@@ -166,9 +166,8 @@
 
 	if(wear_armor && !(SLOT_ARMOR in obscured))
 		var/str = "[m3] [wear_armor.generate_tooltip(wear_armor.get_examine_string(user))]. "
-		if(is_smart || is_normal)
-			str += wear_armor.integrity_check(is_smart, guarded)
-		else if (is_stupid)
+		str += wear_armor.integrity_check(is_smart, guarded)
+		if (is_stupid)
 			if(istype(wear_armor, /obj/item/clothing/suit/roguetown/armor))
 				var/obj/item/clothing/suit/roguetown/armor/examined_armor = wear_armor
 				switch(examined_armor.armor_class)
@@ -755,8 +754,10 @@
 		on_examine_face(user)
 		var/used_name = name
 		var/used_title = get_role_title()
-		if(HAS_TRAIT(src, TRAIT_RESIDENT) && used_title == "Licker" && licker_subclass)
+		if(HAS_TRAIT(src, TRAIT_WELLKNOWN) && used_title == "Licker" && licker_subclass)
 			used_title = licker_subclass.name
+		if(GLOB.church_election.is_vicar(src))
+			used_title = used_title ? "[used_title] Vicar" : "Vicar"
 		if(SSticker.rulermob != src)
 			if(SSticker.regentmob == src)
 				if(src.mind?.has_antag_datum(/datum/antagonist/vampire/lord))
@@ -776,7 +777,7 @@
 				display_as_wanderer = TRUE
 		else if(job)
 			var/datum/job/J = SSjob.GetJob(job)
-			if(!J || (J.wanderer_examine && !(HAS_TRAIT(src, TRAIT_RESIDENT))))
+			if(!J || (J.wanderer_examine && !(HAS_TRAIT(src, TRAIT_WELLKNOWN))))
 				display_as_wanderer = TRUE
 		if(src.mind?.has_antag_datum(/datum/antagonist/lich))
 			display_as_wanderer = FALSE
@@ -879,6 +880,9 @@
 
 		if((HAS_TRAIT(user, TRAIT_FEYBOUND) || HAS_TRAIT(user, TRAIT_FEYTOUCHED) ||	istype(user, /mob/living/carbon/human/species/familiar/fae)) && HAS_TRAIT(src, TRAIT_ANCIENT_HAG))
 			. += span_nicegreen("A true force of the fey, the mossmother speaks to this one closely.")
+
+		if(GLOB.church_election.is_vicar(src))
+			. += span_notice("<b>The acting head of the Church.</b>")
 
 		var/is_ruler = SSticker.rulermob == src
 		var/list/standing = list()
@@ -1222,7 +1226,7 @@
 		var/mob/living/living_examiner = examiner
 		if(HAS_TRAIT(examiner, TRAIT_DUSTRUNNER))
 			heretic_text += "Fellow runner. The dust moves."
-		else if(living_examiner?.patron?.type == /datum/patron/inhumen/matthios)
+		else if(isliving(examiner) && living_examiner.patron?.type == /datum/patron/inhumen/matthios)
 			heretic_text += "A Guild runner, by the look of them."
 		else if(examiner.job in GLOB.bathhouse_positions)
 			heretic_text += "One of the Guild's runners. I know the signs."

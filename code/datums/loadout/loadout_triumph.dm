@@ -138,6 +138,12 @@
 	triumph_cost = 3
 	sort_category = "Triumphs"
 
+/datum/loadout_item/triumph_noblecoat
+	name = "Imperial Jacket"
+	path = /obj/item/clothing/suit/roguetown/armor/leather/jacket/noble
+	triumph_cost = 3
+	sort_category = "Triumphs"
+
 // -5 TRI
 /datum/loadout_item/triumph_shortsatchel
 	name = "Short Satchel"
@@ -390,6 +396,12 @@
 	name = "Flamboyant Hat"
 	path = /obj/item/clothing/head/roguetown/flamboyant
 	triumph_cost = 7
+	sort_category = "Triumphs"
+
+/datum/loadout_item/triumph_foldgrill
+	name = "Folding Grill"
+	path = /obj/item/folding_grill_stored
+	triumph_cost = 5
 	sort_category = "Triumphs"
 
 //////////////////
@@ -780,6 +792,13 @@
 	path = /obj/item/clothing/head/roguetown/decoration/orle/donator_dyeable
 	triumph_cost = 3
 	sort_category = "Triumphs"
+
+/datum/loadout_item/finesash
+	name = "Fine Sash"
+	path = /obj/item/storage/belt/rogue/leather/sash
+	triumph_cost = 3
+	sort_category = "Triumphs"
+
 // HC Additons Start
 /datum/loadout_item/SmallTentKit
 	name = "Small Tent Kit"

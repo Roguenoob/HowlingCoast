@@ -30,19 +30,11 @@
 	cmode_music = 'sound/music/combat_graggar.ogg'
 
 /datum/outfit/job/roguetown/gnoll/templar
-	vamp_armor_type = /obj/item/clothing/suit/roguetown/armor/vampiric/gnoll/templar
-	max_fury_stacks = 100
-	shard_threshold = 44
-	shard_repair_value = 20
+	parent_type = /datum/outfit/job/roguetown/gnoll/champion
 
 /datum/outfit/job/roguetown/gnoll/templar/pre_equip(mob/living/carbon/human/H)
+	..()
 	if(H.mind)
-		H.set_species(/datum/species/gnoll)
-		H.skin_armor = new vamp_armor_type(H)
-		H.AddComponent(/datum/component/vampiric_striker, shard_threshold, shard_repair_value, max_fury_stacks)
-		neck = /obj/item/storage/belt/rogue/pouch/healing
-		backr = /obj/item/storage/backpack/rogue/satchel/gnoll
-		don_pelt(H)
 		var/datum/devotion/C = new /datum/devotion(H, H.patron)
 		C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_MINOR, start_maxed = FALSE)
 		H.mind?.AddSpell(new /datum/action/cooldown/spell/convert_heretic)

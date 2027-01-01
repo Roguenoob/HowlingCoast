@@ -46,19 +46,19 @@
 #define BLOODPOL_REGEN 2
 
 //Sizes of mobs, used by mob/living/var/mob_size
-//Caustic Edit - Changing these to fit the Chomp Changes for Size Shifting purposes. They use what seems to be a linear system, probably to allow fitting _more_ of smaller mobs into a Closet/whatever?
-#define MOB_HUGE  		40
-#define MOB_LARGE		30
-#define MOB_MEDIUM 		20
-#define MOB_SMALL 		10
-#define MOB_TINY 		5
-#define MOB_MINISCULE	1
-// Originals --
-//#define MOB_SIZE_TINY 0
-//#define MOB_SIZE_SMALL 1
-//#define MOB_SIZE_HUMAN 2
-//#define MOB_SIZE_LARGE 3
-//Caustic Edit End
+//OCHRE EDIT - Reverting Back to AP Standards 12.7.26 //Caustic Edit - Changing these to fit the Chomp Changes for Size Shifting purposes. They use what seems to be a linear system, probably to allow fitting _more_ of smaller mobs into a Closet/whatever?
+//#define MOB_HUGE  		40
+//#define MOB_LARGE		30
+//#define MOB_MEDIUM 		20
+//#define MOB_SMALL 		10
+//#define MOB_TINY 		5
+#define MOB_SIZE_MINISCULE 0 //OV ADD
+#define MOB_SIZE_TINY 1 //OV EDIT - 0
+#define MOB_SIZE_SMALL 2 //OV EDIT - 1
+#define MOB_SIZE_HUMAN 3 //OV EDIT - 2
+#define MOB_SIZE_LARGE 4 //OV EDIT - 3
+#define MOB_SIZE_MASSIVE 5 //OV EDIT - 5
+//OCHRE EDIT END
 
 //Ventcrawling defines
 #define VENTCRAWLER_NONE	0
@@ -259,8 +259,6 @@
 #define GALOSHES_DONT_HELP		(1<<2)
 #define SLIDE_ICE				(1<<3)
 #define SLIP_WHEN_CRAWLING		(1<<4) //clown planet ruin
-
-#define MAX_CHICKENS 50
 
 ///Flags used by the flags parameter of electrocute act.
 
@@ -541,7 +539,7 @@
 //HUMEN SKIN TONES
 #define SKIN_COLOR_GRENZELHOFT "fff0e9"
 #define SKIN_COLOR_HAMMERHOLD "ffe0d1"
-#define SKIN_COLOR_AVAR "fcccb3"
+#define SKIN_COLOR_AAVNR "fcccb3"
 #define SKIN_COLOR_ROCKHILL "edc6b3"
 #define SKIN_COLOR_OTAVA "e2b9a3"
 #define SKIN_COLOR_ETRUSCA "d9a284"
@@ -592,7 +590,7 @@
 //Caustic edit end
 
 //HALF ELF SKIN TONES
-#define SKIN_COLOR_GRENZEL_AVAR "fff0e9"
+#define SKIN_COLOR_GRENZEL_AAVNR "fff0e9"
 #define SKIN_COLOR_TIMBER_GRONN "ffe0d1"
 #define SKIN_COLOR_GIZA_AZURE "fcccb3"
 #define SKIN_COLOR_WALNUT_STINE "edc6b3"
@@ -601,7 +599,7 @@
 #define SKIN_COLOR_KAZE_LOTUS "E0D5B8"
 #define SKIN_COLOR_ETRUSCA_LIRVAS "d9a284"
 #define SKIN_COLOR_FREE_FOLK "c9a893"
-#define SKIN_COLOR_AVAR_BORNE "ba9882"
+#define SKIN_COLOR_AAVNR_BORNE "ba9882"
 #define SKIN_COLOR_SHALVINE_AZURE "ac8369"
 #define SKIN_COLOR_LALVE_NALEDI "9c6f52"
 #define SKIN_COLOR_NALEDI_OTAVA "4e3729"

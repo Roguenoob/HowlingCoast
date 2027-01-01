@@ -26,6 +26,14 @@
 	max_integrity = 30
 	opacity = TRUE
 	debris = list(/obj/item/natural/silk = 1)
+	var/gives_silk = TRUE
+
+// a version that can be built by the webspinner quirk holder
+// no silk is returned when destroying these
+/obj/structure/spider/stickyweb/builtweb
+	gives_silk = FALSE
+	static_debris = FALSE
+	debris = FALSE
 
 /obj/structure/spider/stickyweb/attacked_by(obj/item/I, mob/living/user) //Snipping action for webs, scissors turning webs into silk fast!
 	var/snip_time = 50
@@ -35,9 +43,14 @@
 		snip_time = (50 - (sewing_skill * 10))
 		if(!do_after(user, snip_time, target = user))
 			return TRUE
-		for(var/i = 1; i <= amount; i++)
-			new /obj/item/natural/silk (get_turf(src))
-		user.visible_message(span_notice("[user] snips [src] up into silk."))
+
+		if(gives_silk)
+			for(var/i = 1; i <= amount; i++)
+				new /obj/item/natural/silk (get_turf(src))
+			user.visible_message(span_notice("[user] snips [src] up into silk."))
+		else
+			user.visible_message(span_notice("[user] snips [src] apart, the reused silk crumbling apart."))
+
 		user.mind.add_sleep_experience(/datum/skill/craft/sewing, (user.STAINT / 2)) //We're getting experience for harvesting silk!
 		playsound(src, 'sound/items/flint.ogg', 100, TRUE)
 		qdel(src)
@@ -105,3 +118,51 @@
 			L.remove_status_effect(/datum/status_effect/buff/healing/spider_cocoon)
 		A.forceMove(T)
 	return ..()
+
+/obj/structure/spider/cocoon/blood
+	name = "red cocoon"
+	desc = "A red-tinted cocoon that smells faintly of iron and blood, terrifying."
+	color = "#8a1a0f"
+	static_debris = null
+
+/obj/structure/spider/cocoon/blood/Entered(atom/movable/AM, atom/oldLoc)
+	. = ..()
+	ADD_TRAIT(AM, TRAIT_NO_ROT, REF(src))
+
+/obj/structure/spider/cocoon/blood/Exited(atom/movable/AM, atom/newLoc)
+	. = ..()
+	REMOVE_TRAIT(AM, TRAIT_NO_ROT, REF(src))
+
+/// OV edit
+
+/obj/structure/spider/cocoon/playermade
+	name = "cocoon"
+	desc = ""
+	icon = 'modular/Mapping/icons/webbing.dmi'
+	icon_state = "cocoon_person"
+	max_integrity = 40
+	static_debris = FALSE
+
+/obj/structure/spider/cocoon/playermade/container_resist(mob/living/user)
+	var/breakout_time = 600
+	user.changeNext_move(CLICK_CD_BREAKOUT)
+	user.last_special = world.time + CLICK_CD_BREAKOUT
+	to_chat(user, "<span class='notice'>I struggle against the tight bonds... (This will take about [DisplayTimeText(breakout_time)].)</span>")
+	visible_message("<span class='notice'>I see something struggling and writhing in \the [src]!</span>")
+	if(do_after(user,(breakout_time), target = src))
+		if(!user || user.stat != CONSCIOUS || user.loc != src)
+			to_chat(user, "<span class='notice'>Augh! The pain! I fail to break out for now.)</span>")
+			return
+		user.remove_status_effect(/datum/status_effect/buff/healing/spider_cocoon)
+		qdel(src)
+
+/obj/structure/spider/cocoon/playermade/Destroy()
+	var/turf/T = get_turf(src)
+	src.visible_message("<span class='warning'>\The [src] splits open.</span>")
+	for(var/atom/movable/A in contents)
+		if(istype(A, /mob/living))
+			var/mob/living/L = A
+			L.remove_status_effect(/datum/status_effect/buff/healing/spider_cocoon)
+		A.forceMove(T)
+	return ..()
+/// OV edit end

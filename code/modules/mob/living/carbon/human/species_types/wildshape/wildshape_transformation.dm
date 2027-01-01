@@ -29,7 +29,7 @@
 		else if(I.has_armor_value()) //Drop armor
 			dropItemToGround(I)
 
-/mob/living/carbon/human/proc/wildshape_transformation(shapepath, list/allowed_equipment, list/disallowed_equipment)
+/mob/living/carbon/human/proc/wildshape_transformation(shapepath, list/allowed_equipment, list/disallowed_equipment, grant_devotion = TRUE)
 	if(!mind)
 		log_runtime("NO MIND ON [src.name] WHEN TRANSFORMING")
 	Paralyze(1, ignore_canstun = TRUE)
@@ -45,9 +45,7 @@
 	icon = null
 	var/oldinv = invisibility
 	invisibility = INVISIBILITY_MAXIMUM
-	cmode = FALSE
-	if(client)
-		SSdroning.play_area_sound(get_area(src), client)
+	set_cmode(FALSE)
 
 	var/mob/living/carbon/human/species/wildshape/W = new shapepath(loc) //We crate a new mob for the wildshaping player to inhabit
 
@@ -57,7 +55,14 @@
 	W.stored_mob = src
 	W.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg'
 	playsound(W.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
-	//W.spawn_gibs(FALSE) //Caustic Edit - Turned off the gibs on Wildshaping
+	if (W.dna.species?.gibs_on_shapeshift)
+		playsound(W.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
+		W.spawn_gibs(FALSE)
+	if (TRAIT_DODGEEXPERT in W.dna.species?.inherent_traits)
+		W.d_intent = INTENT_DODGE
+	else
+		W.d_intent = INTENT_PARRY
+	playsound(W.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
 	src.forceMove(W)
 	// re-equip our stored neck and ring items, if we have them
 	if (stored_ring)
@@ -84,6 +89,12 @@
 		B.owner = W
 	vore_organs.Cut()
 	// CC Edit End
+
+
+	W.ooc_notes = src.ooc_notes //OV added - examine code is currently a bit silly and checks THIS for the "Examine closer" link
+	W.ooc_notes_cached = src.ooc_notes_cached
+	W.voice_type = src.voice_type
+	W.erpprefs_cached = src.erpprefs_cached //OV end
 
 	for(var/datum/wound/old_wound in W.get_wounds())
 		var/obj/item/bodypart/bp = W.get_bodypart(old_wound.bodypart_owner.body_zone)
@@ -143,6 +154,8 @@
 	src.status_flags |= GODMODE // so they won't die by any means
 	invisibility = oldinv
 
+	if(grant_devotion)
+		W.grant_wildshape_devotion()
 	W.gain_inherent_skills()
 
 /mob/living/carbon/human/proc/wildshape_untransform(dead,gibbed)

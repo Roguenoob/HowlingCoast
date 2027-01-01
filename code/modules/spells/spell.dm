@@ -193,8 +193,6 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/source_aspect // Aspect type path this spell was granted by, if any.
 	var/zizo_spell = FALSE // If this spell is fucked up & evil and can only be learned by heretics.
 
-	var/animagus_incompatible = FALSE // For excluding certain spells from being castable by witches, and possibly other classes with access to the animagus spell
-
 	var/overlay = 0
 	var/overlay_icon = 'icons/obj/wizard.dmi'
 	var/overlay_icon_state = "spell"
@@ -431,7 +429,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 				return FALSE
 
 	else
-		if(clothes_req || human_req || animagus_incompatible) // CC Edit
+		if(clothes_req || human_req)
 			to_chat(user, span_warning("This spell can only be cast by humans!"))
 			return FALSE
 		if(nonabstract_req && (isbrain(user)))
@@ -443,6 +441,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		var/met_requirement = FALSE
 		for(var/I in req_items)
 			met_requirement = FALSE
+			if(GLOB.church_devotion?.waives_miracle_psycross(user, type, I))
+				met_requirement = TRUE
+				continue
 			for(var/obj/item/IN in user.contents)
 				if(istype(IN, I))
 					met_requirement = TRUE
@@ -848,7 +849,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	perform(targets,user=user)
 
 /obj/effect/proc_holder/spell/proc/can_be_cast_by(mob/caster)
-	if((human_req || clothes_req || animagus_incompatible) && !ishuman(caster) || isanimagus(caster)) // CC Edit
+	if((human_req || clothes_req) && !ishuman(caster))
 		return 0
 	return 1
 
@@ -867,6 +868,14 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 /obj/effect/proc_holder/spell/proc/can_cast(mob/user = usr, feedback = TRUE)
 	if(((!user.mind) || !(src in user.mind.spell_list)) && !(src in user.mob_spell_list))
 		return FALSE
+
+	if(isliving(user))
+		var/mob/living/living_user = user
+		if(GLOB.church_devotion?.blocks_inhumen_miracles(living_user))
+			if(miracle || GLOB.church_devotion.is_inhumen_patron_miracle(type))
+				if(feedback)
+					living_user.balloon_alert(living_user, "I stand on sacred ground! The ascendant's influence cannot reach here!")
+				return FALSE
 
 	// deny horsespellers
 	//OV Edit: Allow buckled spelling

@@ -5,6 +5,7 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 	/client/proc/reenter_corpse,
 	/client/proc/dead_observe, //OV EDIT
 	/client/proc/find_respawn, //OV ADD
+	/client/proc/ToggleInBellySpawnAttempts //OV ADD
 	))
 
 /client/proc/ghost_up()
@@ -42,9 +43,6 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 
 	switch(alert(usr, "Descend to the Underworld?",,"Yes","No"))
 		if("Yes")
-			if(istype(mob, /mob/living/carbon/spirit))
-				return
-
 			if(istype(mob, /mob/living/carbon/human))
 				var/mob/living/carbon/human/D = mob
 				if(D.buried && D.funeral)

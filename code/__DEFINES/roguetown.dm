@@ -299,7 +299,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/ooze,\
 )
 
-#define CLOTHED_RACES_TYPES list(\
+#define RACES_CLOTHED \
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -327,8 +327,10 @@ Balloon Alert / Floating Text defines
 	/datum/species/construct/metal,\
 	/datum/species/dullahan,\
 	/datum/species/dwarf/gnome,\
-	/datum/species/ooze\
-)
+	/datum/species/ooze,\
+
+#define CLOTHED_RACES_TYPES list(RACES_CLOTHED)
+
 // Non-dwarf non-kobold non-goblin mostly
 #define NON_DWARVEN_RACE_TYPES list(\
 	/datum/species/human/northern,\
@@ -596,6 +598,15 @@ GLOBAL_LIST_EMPTY(round_join_times)
 
 // Suffix for a triumph entry so that it doesn't overlap
 #define TRIUMPH_STASH_SUFFIX " - TR"
+
+#define DONATOR_TIER_NONE 0
+#define DONATOR_TIER_ONE 1
+#define DONATOR_TIER_TWO 2
+
+#define DONATOR_LOADOUT_BONUS_T1 5
+#define DONATOR_LOADOUT_BONUS_T2 10
+#define DONATOR_TRIUMPH_DISCOUNT_T1 3
+#define DONATOR_TRIUMPH_DISCOUNT_T2 6
 
 #define ARMOR_CLASS_NONE 0
 #define ARMOR_CLASS_LIGHT 1

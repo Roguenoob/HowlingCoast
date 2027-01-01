@@ -202,7 +202,7 @@
 	if(!ishuman(summon))
 		return FALSE
 	var/mob/living/carbon/human/H = summon
-	H.cmode = TRUE
+	H.set_cmode(TRUE)
 	return H.try_guard()
 
 /datum/action/cooldown/spell/command_word/proc/summon_feint(mob/living/summon, atom/aim)
@@ -306,7 +306,7 @@
 	playsound(epicenter, pick('sound/misc/explode/explosionclose (1).ogg', 'sound/misc/explode/explosionclose (2).ogg', 'sound/misc/explode/explosionclose (3).ogg'), 100, TRUE)
 	for(var/turf/T in range(1, epicenter))
 		new /obj/effect/temp_visual/dragonfire(T)
-		new /obj/effect/curtain_fire(T, curtain_life, caster)
+		new /obj/effect/curtain_fire(T, curtain_life, caster, null, 1)
 		for(var/mob/living/victim in T)
 			if(victim == summon || victim == caster || victim.stat == DEAD)
 				continue

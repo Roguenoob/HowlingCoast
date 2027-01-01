@@ -3,6 +3,7 @@
 /datum/npc_archetype/orc
 	abstract_type = /datum/npc_archetype/orc
 	stat_modifiers = list("intelligence" = -2, "strength" = 1)
+	tactics = NPC_TACTICS_BASIC
 	job = "Savage Orc"
 	category = FACTION_ORCS
 	faction_tag = "orcs"
@@ -67,7 +68,6 @@
 /datum/npc_archetype/orc/berserker
 	name = "Orc Berserker"
 	threat_point = THREAT_DANGEROUS
-	body = /datum/npc_body/orc/berserker //OV Add
 	statpack = /datum/npc_statpack/line/t2
 	traits = list(TRAIT_NOPAINSTUN, TRAIT_CRITICAL_RESISTANCE)
 	brawl = SKILL_LEVEL_JOURNEYMAN
@@ -84,9 +84,9 @@
 
 // Heavily armored orc with complete iron protection, heavy armor, and a two hander. Is able to do special attacks.
 /datum/npc_archetype/orc/warlord
+	tactics = NPC_TACTICS_TRAINED
 	name = "Orc Warlord"
 	threat_point = THREAT_DEADLY
-	body = /datum/npc_body/orc/warlord //OV Add
 	statpack = /datum/npc_statpack/heavy/t3
 	armor_training = ARMOR_CLASS_HEAVY
 	melee = SKILL_LEVEL_EXPERT
@@ -104,26 +104,42 @@
 	body = /datum/npc_body/orc/juggernaut
 	statpack = /datum/npc_statpack/heavy/t4
 	traits = list(TRAIT_BADTRAINER)
-	melee = SKILL_LEVEL_MASTER
-	skills = list(/datum/skill/combat/wrestling = SKILL_LEVEL_MASTER)
+	melee = SKILL_LEVEL_EXPERT
+	skills = list(/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT)
 	loadouts = list(
 		/datum/npc_loadout/armor/heavy/iron_chain/full_plate/iron_coif,
 		/datum/npc_loadout/kit/orc_fur_flavor/warlord,
 		/datum/npc_loadout/weapon/orc_warlord,
 	)
 
-//** BODY **//
+/datum/npc_archetype/orc/warlord/graggarite
+	name = "Graggarite Warlord"
+	job = "Graggarite Warlord"
+	threat_point = THREAT_ELITE_PLUS
+	statpack = /datum/npc_statpack/heavy/t4
+	stat_modifiers = list("strength" = 1, "perception" = 1, "intelligence" = 1)
+	ai_controller = /datum/ai_controller/human_npc/caster/melee
+	loadouts = list(
+		/datum/npc_loadout/kit/graggar_knight_flavor,
+		/datum/npc_loadout/kit/orc_fur_flavor/warlord/graggarite,
+		/datum/npc_loadout/armor/luxplate/graggar,
+		/datum/npc_loadout/weapon/graggar,
+	)
 
-//OV Edit, all of these are our shit.
-/datum/npc_body/orc
-	aggro_lines_file = "modular_ochrevalley/strings/rt/orcaggrolines.txt"
-/datum/npc_body/orc/warlord
-	aggro_lines_file = "modular_ochrevalley/strings/rt/orcbossaggrolines.txt"
-/datum/npc_body/orc/juggernaut
-	aggro_lines_file = "modular_ochrevalley/strings/rt/orcbossaggrolines.txt"
-/datum/npc_body/orc/berserker
-	aggro_lines_file = "modular_ochrevalley/strings/rt/orcberserkaggrolines.txt"
-//OV Edit end
+/datum/npc_archetype/orc/warlord/juggernaut/graggarite
+	name = "Graggarite Juggernaut"
+	job = "Graggarite Juggernaut"
+	threat_point = THREAT_ELITE_PLUS
+	stat_modifiers = list("strength" = 1, "constitution" = 1, "perception" = 1, "intelligence" = 1)
+	ai_controller = /datum/ai_controller/human_npc/caster/melee
+	loadouts = list(
+		/datum/npc_loadout/kit/graggar_knight_flavor,
+		/datum/npc_loadout/kit/orc_fur_flavor/warlord/graggarite,
+		/datum/npc_loadout/armor/luxplate/graggar_heavy,
+		/datum/npc_loadout/weapon/orc_warlord,
+	)
+
+//** BODY **//
 
 /datum/npc_body/orc/juggernaut/get_head_sellprice()
 	return HEAD_BOUNTY_BIG_GUY
@@ -188,18 +204,21 @@
 
 /datum/npc_loadout/kit/orc_fur_flavor/warlord
 	belt = /obj/item/storage/belt/rogue/leather/battleskirt/black //Cosmetic + Holding repair kits for looting mostly.
-	beltl = list(
-		/obj/item/repair_kit/bad = 50, //So you can get repair kits easier from looting them
-		NPC_NOTHING = 50,
+	backpack_contents = list(
+		/obj/item/repair_kit/bad,
+		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot,
+		/obj/item/natural/whetstone,
 	)
-	beltr = list(
-		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 66, //Small heal to loot since they do a lot of damage
-		NPC_NOTHING = 34,
-	)
+	beltl = /obj/item/reagent_containers/glass/bottle/waterskin/water
+	beltr = /obj/item/flashlight/flare/torch/lantern/prelit
 	id = list(
 		/obj/item/clothing/neck/roguetown/psicross/inhumen/graggar = 60, //SHATTER MY BINDS
 		/obj/item/clothing/neck/roguetown/psicross/ravox = 40, //OV ADD - Yeah these guys either are religious, either to Graggy or Ravvy.
 	)
+
+// graggar_knight_flavor already packs the vial and whetstone; backpack_contents stack across loadouts.
+/datum/npc_loadout/kit/orc_fur_flavor/warlord/graggarite
+	backpack_contents = list(/obj/item/repair_kit/bad)
 
 //** WEAPONS **//
 
@@ -237,6 +256,7 @@
 	)
 
 /datum/npc_loadout/weapon/orc_warlord
+	backr = /obj/item/rogueweapon/stoneaxe/woodcut/steel
 	weapons = list(
 		list(/obj/item/rogueweapon/halberd/bardiche),
 		list(/obj/item/rogueweapon/halberd),
