@@ -142,6 +142,7 @@
 #define NAVIGATOR_BUCKET_POOL_INSTRUMENTS 400 //HC Econ changes
 #define NAVIGATOR_BUCKET_POOL_SEAFOOD 1400 //HC Econ changes
 #define NAVIGATOR_BUCKET_POOL_POTIONS_REAGENTS 1600 //HC Econ changes
+#define NAVIGATOR_BUCKET_POOL_MOUNTS 1600 // HC Econ changes
 #define NAVIGATOR_BUCKET_POOL_MISCELLANEOUS 1000 //HC Econ changes
 
 #define NAVIGATOR_REFUSAL_MSG_FOOD "The market does not accept foodstuffs - sell to docked ships' victuallers."

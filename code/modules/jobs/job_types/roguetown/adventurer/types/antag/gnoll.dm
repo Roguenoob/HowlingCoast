@@ -101,15 +101,13 @@
 		H.set_blindness(0)
 		H.AddComponent(/datum/component/gnoll_combat_tracker)
 
-		var/obj/effect/proc_holder/spell/invoked/gnoll_sniff/F = new()
+		var/datum/action/cooldown/spell/gnoll/track/F = new()
 		var/obj/effect/proc_holder/spell/invoked/invisibility/gnoll/I = new()
 
-		I.sniff_spell = F // Link them
-
-		var/obj/effect/proc_holder/spell/invoked/abduct/S = new /obj/effect/proc_holder/spell/invoked/abduct()
+		var/datum/action/cooldown/spell/gnoll/abduct/S = new /datum/action/cooldown/spell/gnoll/abduct()
 		S.destination_turf = get_turf(H) // Set the anchor to where they spawn/don the outfit
-		H.AddSpell(S)
-		H.AddSpell(F)
+		H.mind.AddSpell(S)
+		H.mind.AddSpell(F)
 		H.AddSpell(I)
 
 		var/mode = SSgnoll_scaling.get_gnoll_scaling()

@@ -1,5 +1,6 @@
 #define GNOLL_ABDUCT_TIMER 20 SECONDS
 #define GNOLL_ABDUCT_DAMAGE_TRESHOLD 100
+#define GNOLL_STEALTH_TIMER 1 MINUTES
 
 /datum/action/cooldown/spell/gnoll/claws
 	name = "Gnoll Claws"
@@ -500,7 +501,7 @@
 
 /datum/component/gnoll_combat_tracker
 	var/damage_taken = 0
-	var/last_damage_time = 0
+	var/last_damage_time = -GNOLL_STEALTH_TIMER
 	var/death_loot_given = FALSE
 	var/channeling_abduction = FALSE
 
@@ -548,7 +549,6 @@
 /obj/effect/proc_holder/spell/invoked/invisibility/gnoll
 	name = "Stalk"
 	desc = "Fade from view. Taking damage makes it impossible to go invisible for a minute." // HC Edits - Removed OV Limits on Gnoll wandering.
-	var/obj/effect/proc_holder/spell/invoked/gnoll_sniff/sniff_spell
 	recharge_time = 1 MINUTES // HC Edits - Reduced time on Gnolls
 	overlay_icon = 'icons/mob/actions/gnollmiracles.dmi'
 	action_icon = 'icons/mob/actions/gnollmiracles.dmi'
@@ -564,8 +564,8 @@
 
 	// Check Damage Tracker Component
 	var/datum/component/gnoll_combat_tracker/tracker = user.GetComponent(/datum/component/gnoll_combat_tracker)
-	if(tracker && !tracker.can_cast_stealth())
-		var/wait = (tracker.last_damage_time + 60 SECONDS - world.time) / 10
+	if(tracker && world.time < tracker.last_damage_time + GNOLL_STEALTH_TIMER)
+		var/wait = (tracker.last_damage_time + GNOLL_STEALTH_TIMER - world.time) / 10
 		to_chat(user, span_warning("Your blood is pumping too fast to use it to shroud yourself! Wait [round(wait)] seconds."))
 		revert_cast()
 		return FALSE
